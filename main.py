@@ -1,10 +1,8 @@
-from fastapi import Depends, FastAPI, HTTPException, status
-from pydantic import BaseModel, ConfigDict, Field
+from fastapi import FastAPI
 
-
-app = FastAPI(title="Organizzatore di ricette")
+app = FastAPI(title="Organizzatore di giornate in cucina")
 
 
 @app.get("/")
-def prova():
-    return "prova riuscita"
+def home():
+    return {"app": "Organizzatore di giornate in cucina"}
