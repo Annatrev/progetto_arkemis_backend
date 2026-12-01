@@ -1,7 +1,7 @@
 # CLAUDE.md · backend dell'organizzatore di giornate in cucina
 
 ## Prima di tutto
-- Leggi `docs/DECISIONI.md` (stato, decisioni, prossimi passi) e `docs/DATABASE.md` (schema, regole del solutore, promemoria).
+- Leggi `docs/DECISIONI.md` (stato, decisioni, prossimi passi), `docs/DATABASE.md` (schema, promemoria) e, per l'ottimizzatore, `docs/OTTIMIZZATORE.md` (regole, obiettivo, parametri, cosa è ancora da decidere).
 - Il riferimento per ogni scelta è il repository del corso: https://github.com/davelista/corso-coding-arkemis. Per il backend il modello è `giorno-11/agrabah` (struttura dei file, nomi, test). Se una scelta non è coperta, chiedi.
 
 ## Come lavoriamo
@@ -10,20 +10,20 @@
 - **Test prima della rotta** (sviluppo a fette verticali). I criteri di accettazione delle user stories (`docs/USER_STORIES.md`) sono i test.
 - **Non inventare dati**: se manca un'informazione (tempi, quantità, regole), chiedi.
 - Sii critico: se una richiesta ha un punto debole, dillo prima di eseguirla.
-- Quando prendiamo una decisione nuova, aggiorna `docs/DECISIONI.md` (e `docs/DATABASE.md` se riguarda dati o solutore).
+- Quando prendiamo una decisione nuova, aggiorna `docs/DECISIONI.md` (e `docs/DATABASE.md` se riguarda i dati, `docs/OTTIMIZZATORE.md` se riguarda l'ottimizzatore).
 
 ## Stack (quello del corso)
-FastAPI · PostgreSQL · SQLAlchemy 2 (`Mapped`, `mapped_column`) · Pydantic · pytest + httpx · psycopg 3 · pwdlib[argon2] + pyjwt · python-dotenv · OR-Tools (CP-SAT) per il solutore · Ruff per i controlli.
+FastAPI · PostgreSQL · SQLAlchemy 2 (`Mapped`, `mapped_column`) · Pydantic · pytest + httpx · psycopg 3 · pwdlib[argon2] + pyjwt · python-dotenv · OR-Tools (CP-SAT) per l'ottimizzatore · Ruff per i controlli.
 
 ## Struttura
 - `db/schema.sql`: **fonte di verità** dello schema. Si cambia lì, mai solo nei modelli.
 - `db/ricette.json`: **fonte delle ricette**. Le correzioni si fanno qui. I campi che iniziano con `_` (`_stimati`, `_nota`) sono per la revisione e il seed li ignora. L'ordine dei passaggi è la loro posizione nell'elenco.
-- `db/cucinata_esempio.sql`: i dati di test (utente `anna`, 6 ricette). Si usano in ogni fase: DB, solutore, API, demo.
+- `db/cucinata_esempio.sql`: i dati di test (utente `anna`, 6 ricette). Si usano in ogni fase: DB, ottimizzatore, API, demo.
 - `database.py`: come in Agrabah (`engine`, `Base`, `get_db`); il nome del DB arriva da una variabile d'ambiente (`CUCINA_DB`, predefinito `cucina`).
 - `modelli.py`: classi SQLAlchemy con suffisso `DB` (`RicettaDB`, `PassaggioDB`, …). Gli schemi Pydantic senza suffisso.
 - `sicurezza.py`: `calcola_hash`, `password_giusta`, `crea_token`, `utente_corrente`.
 - `seed.py`: legge `db/ricette.json`, lo valida con Pydantic e lo inserisce.
-- `solutore/`: modulo Python **isolato** (niente DB, niente HTTP), testato da solo.
+- `ottimizzatore/`: modulo Python **isolato** (niente DB, niente HTTP, nessun import dal resto del backend), testato da solo. Contiene `vincoli_cucina.py` (fuochi, teglie… fissi) e `parametri.py` (tempi, percentuali, pesi). Gli altri file si decidono in `docs/OTTIMIZZATORE.md` (sezione 6).
 - `test_*.py`: lavorano su `cucina_test`, rifatto da schema + seed + cucinata di esempio.
 - `.env` con `SECRET_KEY`: **mai su Git**. Su Git va `.env.example`.
 
@@ -38,19 +38,20 @@ FastAPI · PostgreSQL · SQLAlchemy 2 (`Mapped`, `mapped_column`) · Pydantic ·
 3. Il piano salvato è una **fotografia**: ogni passo con testo, ricetta, orari. Non solo gli id dei passaggi.
 4. La cucinata si salva solo se il piano riesce (una sola per utente, la nuova sostituisce la vecchia, in una transazione).
 5. Ognuno vede solo la sua cucinata: filtro sull'utente del token in ogni query.
-6. Test sul seed (sul DB `cucina_test`, dopo il seed): `ordine` senza buchi; attesa vuota solo sull'ultimo passaggio di una ricetta; cotture in forno con attesa 0; ingredienti delle azioni presenti nella ricetta.
-7. **Prima di scrivere il solutore** va fissato il contratto con il backend: cosa riceve e la forma del piano.
+6. Test sul seed (sul DB `cucina_test`, dopo il seed): `ordine` senza buchi; attesa vuota solo sull'ultimo passaggio di una ricetta; cotture in forno con attesa 0; ogni cottura in forno preceduta da "Inforna"; ingredienti delle azioni presenti nella ricetta.
+7. **Prima di scrivere l'ottimizzatore** vanno decise le sezioni 5 (contratto) e 6 (struttura) di `docs/OTTIMIZZATORE.md`.
 8. Locale o online (Vercel) è da chiarire col docente: se online, cambiano `DATABASE_URL`, fuso orario e limiti di OR-Tools. Per ora tutto in locale, niente `DATABASE_URL`.
-9. I DB `cucina` e `cucina_test` si creano solo dopo aver definito il solutore. Alla creazione, riprovare lo schema su PostgreSQL 18 (Claude AI l'ha provato su 16).
+9. Il backend passa all'ottimizzatore l'orario minimo di inizio: adesso (fuso `Europe/Rome`) se la cucinata è oggi, mezzanotte altrimenti.
+10. Schema provato su PostgreSQL 18 il 01/12 (solo struttura: 8 tabelle, 23 CHECK, si ricarica due volte); con seed e cucinata di esempio va riprovato quando c'è `seed.py`.
 
 ## Git
 - `main` funziona sempre: mai commit diretti, si passa da una pull request.
-- Un branch per filone di lavoro, nomi corti in italiano con trattini (`solutore`, `configurazione-backend`).
+- Due branch di lavoro: `configurazione-backend` e `ottimizzatore`. Nomi corti in italiano con trattini.
 - Commit piccoli, messaggio in italiano come nel corso ("Aggiungo i controlli").
 - Prima di ogni push: `pytest` e `ruff check .` verdi.
 - La PR la apre e la unisce l'utente; poi `git switch main && git pull`. L'altro branch si aggiorna con `git merge main`.
-- `DECISIONI.md` e `DATABASE.md` sono condivisi tra i branch: si cambiano con PR piccole e unite presto, per non accumulare conflitti.
-- Claude dice quando fare commit, push o PR e scrive i comandi; li lancia l'utente.
+- `DECISIONI.md`, `DATABASE.md` e `OTTIMIZZATORE.md` sono condivisi tra i branch: ogni branch aggiorna solo le sezioni del suo filone, con PR piccole e unite presto.
+- Claude dice quando fare commit, push o PR e scrive i comandi; li lancia l'utente. `.env` non va mai su Git.
 
 ## Comandi
 ```bash

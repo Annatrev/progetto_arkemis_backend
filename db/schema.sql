@@ -53,7 +53,7 @@ CREATE TABLE utensili (
 );
 
 -- I passaggi di una ricetta, da fare in ordine (1, 2, 3...).
--- È la tabella che legge il solutore: ogni colonna gli serve per costruire il piano.
+-- È la tabella che legge l'ottimizzatore: ogni colonna gli serve per costruire il piano.
 CREATE TABLE passaggi (
     id               SERIAL PRIMARY KEY,
     ricetta_id       INTEGER NOT NULL REFERENCES ricette(id) ON DELETE CASCADE,

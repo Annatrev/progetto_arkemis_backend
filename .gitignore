@@ -7,3 +7,4 @@ __pycache__/
 # Segreti e sistema
 .env
 .DS_Store
+.vscode/
