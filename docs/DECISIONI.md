@@ -12,7 +12,7 @@ Per ogni scelta di progetto il riferimento è il repository del corso: https://g
 
 ## Il progetto
 - Web app per il corso full stack (FastAPI, PostgreSQL, SQLAlchemy, Pydantic, pytest, login con argon2 + JWT, frontend React/Next.js). Demo day tra 4 giorni di sviluppo.
-- **Da chiarire col docente:** l'utente ha deciso che l'app gira solo in locale, ma il corso prevede il deploy su Vercel ("giovedì si va online", giorno 17; "online con un indirizzo pubblico", giorno 5). Se si va online: database ospitato, `DATABASE_URL`, fuso orario per `TIME`, controllo "inizio non prima di adesso", e verificare che OR-Tools stia nei limiti di dimensione e di tempo delle funzioni Vercel.
+- **Da chiarire col docente:** l'utente ha deciso che l'app gira solo in locale, ma il corso prevede il deploy su Vercel ("giovedì si va online", giorno 17; "online con un indirizzo pubblico", giorno 5). Se si va online: database ospitato, `DATABASE_URL`, fuso orario per `TIME`, controllo "inizio non prima di adesso", e verificare che OR-Tools stia nei limiti di dimensione e di tempo delle funzioni Vercel. Per ora tutto in locale, niente `DATABASE_URL`: ci si lavora dopo la lezione sul deploy.
 - Utente: chi organizza una giornata di cucina (pasti del giorno + preparazioni per la settimana). Problema: un forno, 4 fuochi, poche pentole → forno acceso più volte, conflitti, pasti in ritardo.
 - MVP: scegli ricette + orari → il solutore calcola il piano → lo segui passo passo.
 
@@ -25,7 +25,7 @@ Per ogni scelta di progetto il riferimento è il repository del corso: https://g
 - Un passaggio ≤ 3 min può stare dentro un passaggio interrompibile.
 - Fuori dall'MVP: lavaggio utensili, porzioni modificabili (si decide a fine MVP), passi in parallelo dentro una ricetta, Bimby, mixer/fruste, logout (US03), dettaglio ricetta (US05).
 
-## Database (schema v0.3, testato su Postgres 16)
+## Database (schema v0.3, provato su Postgres 16 da Claude AI; in locale PostgreSQL 18, da riprovare)
 - 6 entità + 2 ponte: utenti, ricette, ingredienti, ricette_ingredienti, utensili, passaggi, cucinate, cucinate_ricette.
 - Valori fissi con `TEXT CHECK (... IN ...)` + `Literal` in Pydantic, come nel corso (da confermare col docente).
 - Utensili: pentola grande ×1, tegame ×1, pentolino ×2, padella ×3.
@@ -53,7 +53,7 @@ Frontend: solo il progetto Next.js, con un suo `CLAUDE.md` che rimanda al repo d
 
 Database `cucina`, test su `cucina_test` (rifatto da schema + seed + cucinata di esempio), nome letto dalla variabile `CUCINA_DB` come `AGRABAH_DB` nel corso.
 
-## Cucinata di esempio (dati di test per ogni fase: DB, solutore, backend, demo)
+## Cucinata di esempio (dati di test per ogni fase: DB, solutore, backend; è anche quella della demo)
 File `cucinata_esempio.sql` (richiede schema + seed). Utente `anna`, giorno 06/12/2026:
 
 | Ricetta | Prontezza |
@@ -69,7 +69,7 @@ Cosa prova: 4 teglie con intervallo comune 185–190 °C ma limite 3, e cotture 
 
 ## Stato
 - [x] Canvas, user stories (versione dell'utente in `USER_STORIES.md`, feedback in `FEEDBACK_USER_STORIES.md`)
-- [x] Schema DB v0.2
+- [x] Schema DB v0.3
 - [x] Prima versione di `ricette.json`
 - [x] Primo giro di commenti sulle ricette applicato (01/12): utensili, temperature, tuorli, togli dal fuoco, arrosto e vellutata passivi, 2 ricette veloci
 - [x] Tipi delle colonne rivisti e confermati
@@ -77,8 +77,9 @@ Cosa prova: 4 teglie con intervallo comune 185–190 °C ma limite 3, e cotture 
 - [ ] L'utente controlla la nuova `RICETTE_REVISIONE.md` (quantità stimate in corsivo, note "Sul fuoco", ricette nuove)
 - [ ] Discutere il feedback sulle user stories
 - [ ] Aggiornare la story map (whiteboard), partendo dalla versione modificata dall'utente, con le attività di codice (rotte API, schermate, test)
-- [ ] Fissare il contratto tra backend e solutore (input e forma del piano)
-- [ ] Backend + API e solutore (OR-Tools CP-SAT) in parallelo; `seed.py`
+- [ ] Fissare il contratto tra backend e solutore (input e forma del piano): lo fissa l'utente con Claude AI
+- [ ] Creare i DB `cucina` e `cucina_test`: solo dopo aver definito il solutore, per non doverli rifare; riprovare lo schema su PostgreSQL 18
+- [ ] Backend + API e solutore (OR-Tools CP-SAT) in parallelo, su branch separati (`configurazione-backend`, `solutore`); `seed.py`
 
 ## Questioni aperte
 - Come assicurarsi di togliere le cose dal fuoco/forno quando sono pronte.

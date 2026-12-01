@@ -38,9 +38,19 @@ FastAPI · PostgreSQL · SQLAlchemy 2 (`Mapped`, `mapped_column`) · Pydantic ·
 3. Il piano salvato è una **fotografia**: ogni passo con testo, ricetta, orari. Non solo gli id dei passaggi.
 4. La cucinata si salva solo se il piano riesce (una sola per utente, la nuova sostituisce la vecchia, in una transazione).
 5. Ognuno vede solo la sua cucinata: filtro sull'utente del token in ogni query.
-6. Test sul seed: `ordine` senza buchi, ogni cottura in forno con attesa 0, ingredienti delle azioni presenti nella ricetta.
+6. Test sul seed (sul DB `cucina_test`, dopo il seed): `ordine` senza buchi; attesa vuota solo sull'ultimo passaggio di una ricetta; cotture in forno con attesa 0; ingredienti delle azioni presenti nella ricetta.
 7. **Prima di scrivere il solutore** va fissato il contratto con il backend: cosa riceve e la forma del piano.
-8. Locale o online (Vercel) è da chiarire col docente: se online, cambiano `DATABASE_URL`, fuso orario e limiti di OR-Tools.
+8. Locale o online (Vercel) è da chiarire col docente: se online, cambiano `DATABASE_URL`, fuso orario e limiti di OR-Tools. Per ora tutto in locale, niente `DATABASE_URL`.
+9. I DB `cucina` e `cucina_test` si creano solo dopo aver definito il solutore. Alla creazione, riprovare lo schema su PostgreSQL 18 (Claude AI l'ha provato su 16).
+
+## Git
+- `main` funziona sempre: mai commit diretti, si passa da una pull request.
+- Un branch per filone di lavoro, nomi corti in italiano con trattini (`solutore`, `configurazione-backend`).
+- Commit piccoli, messaggio in italiano come nel corso ("Aggiungo i controlli").
+- Prima di ogni push: `pytest` e `ruff check .` verdi.
+- La PR la apre e la unisce l'utente; poi `git switch main && git pull`. L'altro branch si aggiorna con `git merge main`.
+- `DECISIONI.md` e `DATABASE.md` sono condivisi tra i branch: si cambiano con PR piccole e unite presto, per non accumulare conflitti.
+- Claude dice quando fare commit, push o PR e scrive i comandi; li lancia l'utente.
 
 ## Comandi
 ```bash
