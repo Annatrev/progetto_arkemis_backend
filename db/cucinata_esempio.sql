@@ -16,7 +16,7 @@ BEGIN;
 INSERT INTO utenti (username, nome, password_hash)
 VALUES ('anna', 'Anna', 'hash-di-prova');
 
--- il piano vero lo calcolerà il solutore: qui un segnaposto con la forma minima
+-- il piano vero lo calcolerà l'ottimizzatore: qui un segnaposto con la forma minima
 INSERT INTO cucinate (utente_id, giorno, piano)
 VALUES ((SELECT id FROM utenti WHERE username = 'anna'), DATE '2026-12-06',
         '[{"n": 0, "inizio": "15:00", "fine": "15:05", "ricetta": "segnaposto", "testo": "piano finto per i test del DB"}]');

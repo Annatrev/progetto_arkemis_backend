@@ -3,7 +3,7 @@
 > Generato da `ricette.json` · 01/12/2026. *Corsivo* = valore ricavato da me (GZ non lo dice). Attesa vuota = senza limite. Ordine = posizione nella tabella.
 
 **Utensili:** pentola grande ×1, tegame ×1, padella ×3, pentolino ×2
-**Temperature:** intervallo = temperatura GZ −15 / +10; il solutore cuoce insieme le teglie alla temperatura a metà dell'intervallo comune.
+**Temperature:** intervallo = temperatura GZ −15 / +10; l'ottimizzatore cuoce insieme le teglie alla temperatura a metà dell'intervallo comune.
 **Sul fuoco:** una pentola resta sul fuoco da un passaggio al fornello fino al passaggio successivo che la usa, se anche quello è al fornello.
 
 ## Accorpamenti possibili (stessa azione + ingrediente in più ricette)

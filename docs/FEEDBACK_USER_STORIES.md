@@ -5,8 +5,8 @@
 
 **US11 · Riepilogo: lo terrei, in versione minima.**
 - È l'unico posto dove vedi **l'ora di inizio** e il piano **prima** di iniziare. Senza, US10 ("sapere a che ora devo iniziare") non ha una schermata.
-- Alla demo è la **prova dell'ottimizzazione**: si vedono le teglie messe insieme in forno e la zucca tagliata una volta sola. Nel passo passo vedi un passo alla volta, e il lavoro del solutore non si nota.
-- Costa poco: è una lista che legge il JSON del piano, senza logica. In più ti serve per controllare il solutore mentre lo sviluppi.
+- Alla demo è la **prova dell'ottimizzazione**: si vedono le teglie messe insieme in forno e la zucca tagliata una volta sola. Nel passo passo vedi un passo alla volta, e il lavoro dell'ottimizzatore non si nota.
+- Costa poco: è una lista che legge il JSON del piano, senza logica. In più ti serve per controllare l'ottimizzatore mentre lo sviluppi.
 - Se lo togli, US19 (risparmio di forno) non ha più un posto dove comparire.
 
 **US20 · Il passo passo deve mostrare l'orario e il prossimo passo.**
@@ -16,7 +16,7 @@ Abbiamo deciso che non c'è un popup per sfornare: te ne ricordi guardando l'ora
 
 **US10 · Il caso "piano impossibile" va scritto qui**, visto che US12 è commentata. Dalla tua nota:
 - [ ] Se l'ora di inizio cadrebbe prima delle 00:00 del giorno scelto, o prima di adesso (solo quando il giorno è oggi), compare un errore e la cucinata non viene salvata.
-- [ ] Anche se il solutore non trova un piano che rispetta gli orari compare un errore, e non si salva niente.
+- [ ] Anche se l'ottimizzatore non trova un piano che rispetta gli orari compare un errore, e non si salva niente.
 
 Attenzione al "prima di adesso": vale solo se la cucinata è per oggi. Per una cucinata di domani l'ora di inizio può essere qualunque.
 
@@ -48,4 +48,4 @@ In US08, US13 e US24 il commento HTML si chiude subito dopo il titolo (`<!-- **U
 > Rimandata: per ora l'obiettivo è solo minimizzare il forno.
 <!-- **US08 · Obiettivo** … - [ ] Se non scelgo niente vale "meno forno". -->
 ```
-Anche il testo di US15 andrà rivisto quando la riprenderai: "utensile_pulito" non è una colonna (lo stato delle pentole lo tiene il solutore) e la condizione è invertita, perché si lava se la pentola è sporca.
+Anche il testo di US15 andrà rivisto quando la riprenderai: "utensile_pulito" non è una colonna (lo stato delle pentole lo tiene l'ottimizzatore) e la condizione è invertita, perché si lava se la pentola è sporca.

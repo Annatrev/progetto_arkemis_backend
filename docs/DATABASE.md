@@ -1,6 +1,6 @@
 # DATABASE — Organizzatore di giornate in cucina
-> v0.3 · 01/12/2026 (unica modifica: temperature a multipli di 5) · La fonte di verità è `schema.sql`; qui ci sono le scelte e il perché.
-> Schema provato su PostgreSQL 16 (da Claude AI): si ricrea da zero più volte, i dati validi entrano e 17 casi non validi vengono rifiutati. In locale si usa PostgreSQL 18: da riprovare lì.
+> v0.4 · 01/12/2026 · Lo schema non cambia dalla v0.3: le regole dell'ottimizzatore sono passate in `OTTIMIZZATORE.md`. La fonte di verità dello schema è `schema.sql`; qui ci sono le scelte e il perché.
+> Schema provato su PostgreSQL 16 (da Claude AI): si ricrea da zero più volte, i dati validi entrano e 17 casi non validi vengono rifiutati. Schema provato su PostgreSQL 18 il 01/12 (solo struttura: 8 tabelle, 23 CHECK, si ricarica due volte); con seed e cucinata di esempio va riprovato quando c'è `seed.py`.
 
 ## Le tabelle (6 entità + 2 ponte)
 
@@ -102,36 +102,20 @@ erDiagram
 - Utensile obbligatorio sul fornello, facoltativo al banco, vuoto in forno.
 - Una riga di `utensili` per tipo, non per oggetto. Dotazione dell'MVP: **pentola grande ×1, tegame ×1, pentolino ×2, padella ×3**. Mixer, fruste e mortaio non si tracciano.
 - Brodo: pronto (dado Star), un passaggio di 10 min nel pentolino. Zafferano: bustina sciolta nel brodo.
-- Cose da fare durante una cottura passiva (es. "mescola a metà cottura" in forno) si scrivono nella descrizione del passaggio: se ne ricorda il cuoco.
+- Cose da fare durante una cottura passiva (es. "mescola a metà cottura") si scrivono nella descrizione del passaggio: se ne ricorda il cuoco.
 - Ingredienti con quantità e unità; niente "q.b." (→ "pizzico", "filo"…). Unità: g, kg, ml, l, pz, cucchiaio, cucchiaino, pizzico, filo, spicchio.
-- **Accorpamento**: due passaggi di ricette diverse con stessa `azione` + stesso `ingrediente_id` si possono fare insieme. `azione` solo sulle preparazioni al banco (lava, pela, taglia, trita, grattugia); "mescola", "rosola", "cuoci" restano senza azione e non si accorpano mai.
+- **Accorpamento**: `azione` solo sulle preparazioni al banco (lava, pela, taglia, trita, grattugia); "mescola", "rosola", "cuoci" restano senza azione e non si accorpano mai. Le regole di accorpamento sono in `OTTIMIZZATORE.md`.
 
 **Prontezza**
 - `prontezza` = `alle` o `entro_le`, `ora` sempre obbligatoria. Niente "indifferente": si usa "entro le" con un orario tardo.
 
-## Il solutore: regole e ipotesi (non stanno nel DB)
-
-| Regola | |
-|---|---|
-| Ordine | un passaggio inizia dopo la fine del precedente |
-| Attesa | se c'è, il passaggio dopo inizia entro fine + attesa |
-| Scadenza | l'ultimo passaggio finisce entro `ora` (alle ed entro le) |
-| Solo "alle" | l'ultimo passaggio finisce non prima di `ora` − attesa (se l'attesa c'è) |
-| Mani | due passaggi esclusivi o interrompibili non si sovrappongono; un passaggio di ≤ 3 min può stare dentro un interrompibile; i passivi non occupano le mani |
-| Utensili | un utensile è occupato dal primo all'ultimo passaggio della ricetta che lo usa; mai più di `quantita` insieme |
-| Fuoco | una pentola resta **sul fuoco** da un passaggio al fornello fino al passaggio successivo della ricetta che usa la stessa pentola: se anche quello è al fornello, occupa un fuoco per tutto il tempo in mezzo; se è al banco (es. "scola"), è stata tolta dal fuoco. Mai più di 4 pentole sul fuoco insieme |
-| Forno | una temperatura alla volta: teglie insieme solo se i loro intervalli si sovrappongono, cotte alla **temperatura a metà dell'intervallo comune** (arrotondata a 5, calcolata e non scelta: non rallenta il solutore); massimo 3 teglie; preriscaldamento di 15 min generato dal solutore prima di ogni uso |
-| Accorpamento | stessa azione + ingrediente in ricette diverse → un passaggio unico, durata = somma; deve rispettare l'attesa di ogni ricetta; il solutore può scegliere di non unire |
-| Obiettivo | pesi, in quest'ordine: 1) meno minuti di forno acceso (preriscaldamento compreso), 2) più accorpamenti, 3) inizio più tardi |
-
-**Ipotesi accettate (limiti noti dell'MVP):** niente lavaggio degli utensili (una pentola è subito riusabile); durata fissa anche se la temperatura del forno cambia nell'intervallo; durate fisse rispetto alle porzioni; nessun parallelismo dentro la ricetta; nessun avviso per sfornare; la cucinata non supera la mezzanotte.
-
-**Costanti nel codice:** 4 fornelli · 1 forno · 3 teglie · 15 min di preriscaldamento · 3 min per i passaggi brevi · temperature a passi di 5 · pesi dell'obiettivo.
+## L'ottimizzatore
+Regole, obiettivo, vincoli fissi, parametri e ipotesi accettate sono in **`OTTIMIZZATORE.md`** (unica fonte, per non avere due versioni delle stesse regole).
 
 ## Cosa il database NON garantisce (test o codice)
 
 - `ordine` senza buchi (1, 2, 4) → **test sul seed**
-- test sul seed (sul DB `cucina_test`, dopo il seed): `ordine` senza buchi; attesa vuota solo sull'ultimo passaggio di una ricetta; cotture in forno con attesa 0; ingredienti delle azioni presenti nella ricetta → **test sul seed**
+- test sul seed (sul DB `cucina_test`, dopo il seed): `ordine` senza buchi; attesa vuota solo sull'ultimo passaggio di una ricetta; cotture in forno con attesa 0; ogni cottura in forno preceduta da "Inforna"; ingredienti delle azioni presenti nella ricetta. "Inforna" serve all'ottimizzatore per infornare a riscaldamento finito → **test sul seed**
 - una cucinata ha almeno una ricetta → backend
 - ognuno vede solo la sua cucinata → filtro sull'utente del token in ogni query
 - `passo_corrente` dentro la lunghezza del piano e forma del JSON → Pydantic (quando decidiamo la forma del piano)
@@ -140,19 +124,20 @@ erDiagram
 
 1. Il piano **non deve dipendere dal seed**: salvare i testi completi (descrizione, ricetta, orari), non solo gli id dei passaggi. Da fare quando decidiamo la forma del piano.
 2. Quando si potranno creare ricette (fase 2), decidere se limitare l'ampiezza dell'intervallo di temperatura: la durata resta fissa.
-3. Test sul seed (sul DB `cucina_test`, dopo il seed): `ordine` senza buchi; attesa vuota solo sull'ultimo passaggio di una ricetta; cotture in forno con attesa 0; ingredienti delle azioni presenti nella ricetta.
+3. Test sul seed (sul DB `cucina_test`, dopo il seed): `ordine` senza buchi; attesa vuota solo sull'ultimo passaggio di una ricetta; cotture in forno con attesa 0; ogni cottura in forno preceduta da "Inforna"; ingredienti delle azioni presenti nella ricetta.
 4. Valori fissi: confermare col docente CHECK + `Literal`.
 5. Backend: nei modelli Pydantic `ricette_ingredienti.quantita` (NUMERIC) va dichiarata `Decimal`, non `float`.
 6. Backend: controllare che `passo_corrente` (indice nell'array del piano, da 0) non superi il numero di passi.
 7. `TIME` senza fuso orario va bene solo perché l'app gira in locale: da ripensare se va online (insieme al controllo "inizio non prima di adesso").
-8. Seed e regola del fuoco: ogni volta che una pentola lascia il fuoco ci vuole un passaggio che lo dica, cioè "togli dal fuoco" (fornello, ≤ 3 min) oppure un passaggio al banco con quella pentola. Esempi: brodo del risotto → "Togli il brodo dal fuoco" prima della mantecatura; arrosto → la padella va tolta prima del riposo.
+8. Seed e fuoco: la pentola lascia il fuoco da sola alla fine del suo ultimo passaggio al fornello (regola in `OTTIMIZZATORE.md`). Un passaggio esplicito ("togli dal fuoco" o un passaggio al banco con quella pentola) serve **solo** se la pentola deve lasciare il fuoco e viene usata di nuovo più avanti nella stessa ricetta.
+9. Seed: la vellutata può essere frullata più di un'ora prima di servirla, perché le attese dei passaggi delle nocciole sono lunghe. Da correggere.
 
 ## Tipi delle colonne (rivisti e confermati il 01/12)
 `SERIAL` per gli id (come nel corso) · `INTEGER` per chiavi esterne, minuti, temperature, conteggi, `ordine`, `passo_corrente` · `TEXT` per testi e valori fissi (con `CHECK`) · `NUMERIC(8,2)` per le quantità degli ingredienti · `DATE` per il giorno · `TIME` per l'ora di prontezza · `TIMESTAMPTZ` per `creato_il` · `JSONB` per il piano.
 
 ## Da decidere più avanti
 
-- Forma del JSON del piano e cosa salva di ogni passo: **da fissare prima di dividere il lavoro tra backend e solutore** (è il contratto tra i due).
+- Forma del JSON del piano: è il contratto tra backend e ottimizzatore, si decide in `OTTIMIZZATORE.md` (sezione 5) prima di dividere il lavoro.
 - Come assicurarsi di togliere le cose dal fuoco o dal forno quando sono pronte (stesso problema del popup rimandato).
 - Porzioni modificabili: a fine MVP (scalare solo le quantità; pizzico, filo, cucchiaino non si scalano).
 
