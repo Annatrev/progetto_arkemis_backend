@@ -47,7 +47,8 @@ FastAPI · PostgreSQL · SQLAlchemy 2 (`Mapped`, `mapped_column`) · Pydantic ·
 ## Git
 - `main` funziona sempre: mai commit diretti, si passa da una pull request.
 - Due branch di lavoro: `configurazione-backend` e `ottimizzatore`. Nomi corti in italiano con trattini.
-- Commit piccoli, messaggio in italiano come nel corso ("Aggiungo i controlli").
+- Commit piccoli, uno per compito. Messaggio in italiano al participio passato ("Aggiunto database.py e sistemato la home").
+- Push solo quando si apre la PR e a fine giornata (copia di sicurezza su GitHub), non a ogni commit.
 - Prima di ogni push: `pytest` e `ruff check .` verdi.
 - La PR la apre e la unisce l'utente; poi `git switch main && git pull`. L'altro branch si aggiorna con `git merge main`.
 - `DECISIONI.md`, `DATABASE.md` e `OTTIMIZZATORE.md` sono condivisi tra i branch: ogni branch aggiorna solo le sezioni del suo filone, con PR piccole e unite presto.
