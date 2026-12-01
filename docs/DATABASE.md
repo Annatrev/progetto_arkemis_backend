@@ -1,6 +1,6 @@
 # DATABASE — Organizzatore di giornate in cucina
 > v0.3 · 01/12/2026 (unica modifica: temperature a multipli di 5) · La fonte di verità è `schema.sql`; qui ci sono le scelte e il perché.
-> Schema provato su PostgreSQL 16: si ricrea da zero più volte, i dati validi entrano e 17 casi non validi vengono rifiutati.
+> Schema provato su PostgreSQL 16 (da Claude AI): si ricrea da zero più volte, i dati validi entrano e 17 casi non validi vengono rifiutati. In locale si usa PostgreSQL 18: da riprovare lì.
 
 ## Le tabelle (6 entità + 2 ponte)
 
@@ -131,7 +131,7 @@ erDiagram
 ## Cosa il database NON garantisce (test o codice)
 
 - `ordine` senza buchi (1, 2, 4) → **test sul seed**
-- ogni passaggio ha l'attesa compilata o lasciata vuota apposta; ogni cottura in forno ha attesa 0 → **test sul seed**
+- test sul seed (sul DB `cucina_test`, dopo il seed): `ordine` senza buchi; attesa vuota solo sull'ultimo passaggio di una ricetta; cotture in forno con attesa 0; ingredienti delle azioni presenti nella ricetta → **test sul seed**
 - una cucinata ha almeno una ricetta → backend
 - ognuno vede solo la sua cucinata → filtro sull'utente del token in ogni query
 - `passo_corrente` dentro la lunghezza del piano e forma del JSON → Pydantic (quando decidiamo la forma del piano)
@@ -140,7 +140,7 @@ erDiagram
 
 1. Il piano **non deve dipendere dal seed**: salvare i testi completi (descrizione, ricetta, orari), non solo gli id dei passaggi. Da fare quando decidiamo la forma del piano.
 2. Quando si potranno creare ricette (fase 2), decidere se limitare l'ampiezza dell'intervallo di temperatura: la durata resta fissa.
-3. Test sul seed: ordine senza buchi, attese compilate, cotture con attesa 0.
+3. Test sul seed (sul DB `cucina_test`, dopo il seed): `ordine` senza buchi; attesa vuota solo sull'ultimo passaggio di una ricetta; cotture in forno con attesa 0; ingredienti delle azioni presenti nella ricetta.
 4. Valori fissi: confermare col docente CHECK + `Literal`.
 5. Backend: nei modelli Pydantic `ricette_ingredienti.quantita` (NUMERIC) va dichiarata `Decimal`, non `float`.
 6. Backend: controllare che `passo_corrente` (indice nell'array del piano, da 0) non superi il numero di passi.
