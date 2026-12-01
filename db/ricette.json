@@ -1,0 +1,4041 @@
+{
+  "_nota": "Generato da genera_ricette.py. I campi che iniziano con _ (_stimati, _nota) servono alla revisione e il seed li ignora. L'ordine dei passaggi è la loro posizione nell'elenco.",
+  "utensili": [
+    {
+      "tipo": "pentola grande",
+      "quantita": 1
+    },
+    {
+      "tipo": "tegame",
+      "quantita": 1
+    },
+    {
+      "tipo": "padella",
+      "quantita": 3
+    },
+    {
+      "tipo": "pentolino",
+      "quantita": 2
+    }
+  ],
+  "ricette": [
+    {
+      "nome": "Polenta",
+      "porzioni_base": 4,
+      "fonte": "https://ricette.giallozafferano.it/Polenta.html",
+      "ingredienti": [
+        {
+          "nome": "farina di mais",
+          "quantita": 500,
+          "unita": "g"
+        },
+        {
+          "nome": "acqua",
+          "quantita": 2,
+          "unita": "l"
+        },
+        {
+          "nome": "sale grosso",
+          "quantita": 1,
+          "unita": "cucchiaio"
+        }
+      ],
+      "passaggi": [
+        {
+          "descrizione": "Porta a bollore l'acqua con il sale grosso",
+          "durata_min": 15,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentola grande",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Versa la farina a pioggia mescolando con la frusta",
+          "durata_min": 3,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "pentola grande",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Cuoci a fuoco minimo mescolando, finché si stacca dai bordi",
+          "durata_min": 50,
+          "impegno": "interrompibile",
+          "luogo": "fornello",
+          "utensile": "pentola grande",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min"
+          ],
+          "_nota": "Interrompibile: confermato da te (altrimenti si attacca)."
+        },
+        {
+          "descrizione": "Capovolgi la polenta sul tagliere",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 15,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Arrosto in padella",
+      "porzioni_base": 4,
+      "fonte": "https://ricette.giallozafferano.it/Arrosto-in-padella.html",
+      "_nota": "GZ è per 6: quantità ridotte a 4 (×2/3), durate invariate.",
+      "ingredienti": [
+        {
+          "nome": "vitello",
+          "quantita": 670,
+          "unita": "g"
+        },
+        {
+          "nome": "carota",
+          "quantita": 1,
+          "unita": "pz"
+        },
+        {
+          "nome": "sedano",
+          "quantita": 3,
+          "unita": "pz"
+        },
+        {
+          "nome": "cipolla",
+          "quantita": 2,
+          "unita": "pz"
+        },
+        {
+          "nome": "vino bianco",
+          "quantita": 45,
+          "unita": "ml"
+        },
+        {
+          "nome": "brodo vegetale",
+          "quantita": 130,
+          "unita": "ml"
+        },
+        {
+          "nome": "rosmarino",
+          "quantita": 2,
+          "unita": "pz"
+        },
+        {
+          "nome": "olio",
+          "quantita": 1,
+          "unita": "filo",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "sale",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "pepe",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        }
+      ],
+      "passaggi": [
+        {
+          "descrizione": "Prepara il brodo vegetale con il dado e tienilo caldo",
+          "durata_min": 10,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentolino",
+          "attesa_max_min": 60,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ],
+          "_nota": "Brodo pronto (Star): resta sul fuoco fino a \"Togli il brodo dal fuoco\"."
+        },
+        {
+          "descrizione": "Trita la carota",
+          "durata_min": 3,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "trita",
+          "ingrediente": "carota",
+          "attesa_max_min": 120,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Trita il sedano",
+          "durata_min": 3,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "trita",
+          "ingrediente": "sedano",
+          "attesa_max_min": 120,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Trita la cipolla",
+          "durata_min": 4,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "trita",
+          "ingrediente": "cipolla",
+          "attesa_max_min": 120,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Rosola le verdure con un filo d'olio e un pizzico di sale, poi mettile in una ciotola",
+          "durata_min": 10,
+          "impegno": "interrompibile",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 5,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Sfuma il fondo con un mestolo di brodo e versa il liquido sulle verdure",
+          "durata_min": 3,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 30,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Lega la carne con il rosmarino e salala su tutti i lati",
+          "durata_min": 3,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 30,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Rosola la carne su tutti i lati a fiamma medio-alta",
+          "durata_min": 10,
+          "impegno": "interrompibile",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 5,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Sfuma con il vino, rimetti la carne con le verdure e aggiungi il brodo",
+          "durata_min": 3,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Togli il brodo dal fuoco",
+          "durata_min": 1,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "pentolino",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Cuoci coperto a fiamma medio-bassa, girando a metà e bagnando con il fondo",
+          "durata_min": 50,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Togli la padella dal fuoco, trasferisci l'arrosto in una pirofila e coprilo con l'alluminio",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno",
+            "utensile"
+          ]
+        },
+        {
+          "descrizione": "Frulla le verdure del fondo fino a una crema liscia, regola di sale e pepe",
+          "durata_min": 5,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 60,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ],
+          "_nota": "Per GZ si frulla durante il riposo; con l'ordine rigido viene prima del riposo."
+        },
+        {
+          "descrizione": "Lascia riposare l'arrosto coperto",
+          "durata_min": 50,
+          "impegno": "passivo",
+          "luogo": "banco",
+          "attesa_max_min": 30,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Affetta l'arrosto a fette di circa 1 cm",
+          "durata_min": 5,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 15,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Scalda la crema, aggiungi le fette coperte di crema e cuoci coperto",
+          "durata_min": 4,
+          "impegno": "interrompibile",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Impiatta e guarnisci con il rosmarino",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 15,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Torta salata di zucchine e ricotta",
+      "porzioni_base": 6,
+      "fonte": "https://ricette.giallozafferano.it/Torta-salata-di-zucchine-e-ricotta.html",
+      "_nota": "Torta intera (6 porzioni GZ).",
+      "ingredienti": [
+        {
+          "nome": "pasta sfoglia rotonda",
+          "quantita": 1,
+          "unita": "pz"
+        },
+        {
+          "nome": "zucchine",
+          "quantita": 350,
+          "unita": "g"
+        },
+        {
+          "nome": "aglio",
+          "quantita": 1,
+          "unita": "spicchio"
+        },
+        {
+          "nome": "ricotta",
+          "quantita": 250,
+          "unita": "g"
+        },
+        {
+          "nome": "uova",
+          "quantita": 2,
+          "unita": "pz"
+        },
+        {
+          "nome": "grana",
+          "quantita": 130,
+          "unita": "g"
+        },
+        {
+          "nome": "pangrattato",
+          "quantita": 1,
+          "unita": "cucchiaio",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "timo",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "olio",
+          "quantita": 2,
+          "unita": "filo",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "sale",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "pepe",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        }
+      ],
+      "passaggi": [
+        {
+          "descrizione": "Lava le zucchine",
+          "durata_min": 2,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "lava",
+          "ingrediente": "zucchine",
+          "attesa_max_min": 120,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Taglia le zucchine a rondelle di 2-3 mm",
+          "durata_min": 5,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "taglia",
+          "ingrediente": "zucchine",
+          "attesa_max_min": 120,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Fai insaporire l'olio con l'aglio schiacciato",
+          "durata_min": 2,
+          "impegno": "interrompibile",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Cuoci le zucchine salate a fiamma media finché tenere e dorate",
+          "durata_min": 10,
+          "impegno": "interrompibile",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Togli l'aglio e lascia intiepidire le zucchine",
+          "durata_min": 15,
+          "impegno": "passivo",
+          "luogo": "banco",
+          "attesa_max_min": 60,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Lavora la ricotta con la frusta, unisci uova, 100 g di grana, sale, pepe e timo",
+          "durata_min": 5,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 30,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Unisci le zucchine tiepide alla crema di ricotta",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 30,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Stendi la sfoglia nella tortiera e bucherella il fondo",
+          "durata_min": 3,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 15,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Cospargi il fondo di grana, versa il ripieno e livella",
+          "durata_min": 3,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 15,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Ripiega il cornicione, cospargi di grana, pangrattato e timo, spennella con l'olio",
+          "durata_min": 3,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 15,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Inforna",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Cuoci in forno statico",
+          "durata_min": 40,
+          "impegno": "passivo",
+          "luogo": "forno",
+          "temperatura_min": 185,
+          "temperatura_max": 210,
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno",
+            "temperatura"
+          ],
+          "_nota": "GZ: 200 °C per 35-40 min."
+        },
+        {
+          "descrizione": "Sforna",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 15,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Lascia intiepidire e sforma",
+          "durata_min": 15,
+          "impegno": "passivo",
+          "luogo": "banco",
+          "attesa_max_min": 120,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Torta salata di zucca",
+      "porzioni_base": 6,
+      "fonte": "https://ricette.giallozafferano.it/Torta-salata-di-zucca.html",
+      "_nota": "Torta intera (6 porzioni GZ).",
+      "ingredienti": [
+        {
+          "nome": "pasta sfoglia rotonda",
+          "quantita": 230,
+          "unita": "g"
+        },
+        {
+          "nome": "zucca",
+          "quantita": 600,
+          "unita": "g"
+        },
+        {
+          "nome": "scamorza affumicata",
+          "quantita": 160,
+          "unita": "g"
+        },
+        {
+          "nome": "uova",
+          "quantita": 3,
+          "unita": "pz"
+        },
+        {
+          "nome": "panna",
+          "quantita": 185,
+          "unita": "ml"
+        },
+        {
+          "nome": "grana",
+          "quantita": 50,
+          "unita": "g"
+        },
+        {
+          "nome": "semi di zucca",
+          "quantita": 25,
+          "unita": "g"
+        },
+        {
+          "nome": "rosmarino",
+          "quantita": 2,
+          "unita": "pz"
+        },
+        {
+          "nome": "olio",
+          "quantita": 1,
+          "unita": "filo",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "sale",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "pepe",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        }
+      ],
+      "passaggi": [
+        {
+          "descrizione": "Pela la zucca e togli i semi",
+          "durata_min": 5,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "pela",
+          "ingrediente": "zucca",
+          "attesa_max_min": 180,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Taglia la zucca a cubetti di circa 2 cm",
+          "durata_min": 8,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "taglia",
+          "ingrediente": "zucca",
+          "attesa_max_min": 180,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Trita il rosmarino",
+          "durata_min": 2,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "trita",
+          "ingrediente": "rosmarino",
+          "attesa_max_min": 120,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Cuoci la zucca in padella con olio, rosmarino, sale e pepe a fiamma medio-alta",
+          "durata_min": 15,
+          "impegno": "interrompibile",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Lascia raffreddare la zucca",
+          "durata_min": 20,
+          "impegno": "passivo",
+          "luogo": "banco",
+          "attesa_max_min": 120,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Taglia la scamorza a cubetti",
+          "durata_min": 3,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "taglia",
+          "ingrediente": "scamorza affumicata",
+          "attesa_max_min": 120,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Sbatti le uova con panna, grana, sale e pepe",
+          "durata_min": 3,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 30,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Unisci la zucca e la scamorza e mescola",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 30,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Stendi la sfoglia nella pirofila, versa il composto, ripiega il bordo e distribuisci i semi",
+          "durata_min": 4,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 15,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Inforna",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Cuoci in forno statico sul ripiano basso",
+          "durata_min": 60,
+          "impegno": "passivo",
+          "luogo": "forno",
+          "temperatura_min": 165,
+          "temperatura_max": 190,
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno",
+            "temperatura"
+          ],
+          "_nota": "GZ: 180 °C per circa 60 min."
+        },
+        {
+          "descrizione": "Sforna",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Lascia riposare prima di servire",
+          "durata_min": 15,
+          "impegno": "passivo",
+          "luogo": "banco",
+          "attesa_max_min": 120,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Torta della nonna",
+      "porzioni_base": 10,
+      "fonte": "https://ricette.giallozafferano.it/Torta-della-nonna.html",
+      "_nota": "Torta intera (10 porzioni GZ). GZ indica 40 min nel testo e 50 nella scheda: ho usato 40.",
+      "ingredienti": [
+        {
+          "nome": "farina",
+          "quantita": 500,
+          "unita": "g"
+        },
+        {
+          "nome": "burro",
+          "quantita": 250,
+          "unita": "g"
+        },
+        {
+          "nome": "zucchero a velo",
+          "quantita": 160,
+          "unita": "g",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "uova",
+          "quantita": 2,
+          "unita": "pz"
+        },
+        {
+          "nome": "tuorli",
+          "quantita": 5,
+          "unita": "pz"
+        },
+        {
+          "nome": "limone",
+          "quantita": 1,
+          "unita": "pz"
+        },
+        {
+          "nome": "sale",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "lievito per dolci",
+          "quantita": 4,
+          "unita": "g"
+        },
+        {
+          "nome": "latte",
+          "quantita": 500,
+          "unita": "ml"
+        },
+        {
+          "nome": "zucchero",
+          "quantita": 100,
+          "unita": "g"
+        },
+        {
+          "nome": "amido di mais",
+          "quantita": 25,
+          "unita": "g"
+        },
+        {
+          "nome": "amido di riso",
+          "quantita": 20,
+          "unita": "g"
+        },
+        {
+          "nome": "pinoli",
+          "quantita": 40,
+          "unita": "g"
+        }
+      ],
+      "passaggi": [
+        {
+          "descrizione": "Grattugia la scorza del limone",
+          "durata_min": 2,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "grattugia",
+          "ingrediente": "limone",
+          "attesa_max_min": 120,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Lavora il burro morbido a cubetti con zucchero a velo, metà scorza e sale fino a crema",
+          "durata_min": 5,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Unisci le uova, poi farina e lievito",
+          "durata_min": 3,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Impasta velocemente e forma un panetto nella carta forno",
+          "durata_min": 5,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 15,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Appiattisci il panetto e mettilo a rassodare in frigo",
+          "durata_min": 120,
+          "impegno": "passivo",
+          "luogo": "banco",
+          "attesa_max_min": 120,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Mescola tuorli e zucchero, poi unisci gli amidi fino a una crema liscia",
+          "durata_min": 4,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 15,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ],
+          "_nota": "Per GZ si fa mentre il latte scalda; con l'ordine rigido viene prima."
+        },
+        {
+          "descrizione": "Scalda il latte con il resto della scorza fino a sfiorare il bollore",
+          "durata_min": 8,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentolino",
+          "attesa_max_min": 5,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Versa il latte sui tuorli, riporta nel pentolino e cuoci mescolando finché si addensa",
+          "durata_min": 8,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "pentolino",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Copri la crema con la pellicola a contatto",
+          "durata_min": 1,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 30,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ],
+          "_nota": "Deve restare calda ma non bollente."
+        },
+        {
+          "descrizione": "Stendi 2/3 della frolla, fodera lo stampo, rifila e bucherella il fondo",
+          "durata_min": 10,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 15,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Versa la crema nello stampo e livella",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Copri con la frolla rimasta, sigilla, bucherella, spennella con acqua e distribuisci i pinoli",
+          "durata_min": 8,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 15,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Inforna",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Cuoci in forno statico nella parte bassa",
+          "durata_min": 40,
+          "impegno": "passivo",
+          "luogo": "forno",
+          "temperatura_min": 165,
+          "temperatura_max": 190,
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno",
+            "temperatura"
+          ],
+          "_nota": "GZ: 180 °C."
+        },
+        {
+          "descrizione": "Sforna",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Lascia raffreddare e spolvera di zucchero a velo",
+          "durata_min": 60,
+          "impegno": "passivo",
+          "luogo": "banco",
+          "attesa_max_min": null,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Torta rustica di mele",
+      "porzioni_base": 8,
+      "fonte": "https://ricette.giallozafferano.it/Torta-rustica-di-mele.html",
+      "_nota": "Torta intera (8 porzioni GZ).",
+      "ingredienti": [
+        {
+          "nome": "mele",
+          "quantita": 930,
+          "unita": "g"
+        },
+        {
+          "nome": "zucchero",
+          "quantita": 210,
+          "unita": "g",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "farina",
+          "quantita": 250,
+          "unita": "g"
+        },
+        {
+          "nome": "burro",
+          "quantita": 110,
+          "unita": "g",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "latte",
+          "quantita": 150,
+          "unita": "ml"
+        },
+        {
+          "nome": "uova",
+          "quantita": 2,
+          "unita": "pz"
+        },
+        {
+          "nome": "limone",
+          "quantita": 1,
+          "unita": "pz"
+        },
+        {
+          "nome": "lievito per dolci",
+          "quantita": 16,
+          "unita": "g"
+        },
+        {
+          "nome": "cannella",
+          "quantita": 0.5,
+          "unita": "cucchiaino"
+        },
+        {
+          "nome": "sale",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "zucchero a velo",
+          "quantita": 1,
+          "unita": "cucchiaio",
+          "_stimati": [
+            "quantita"
+          ]
+        }
+      ],
+      "passaggi": [
+        {
+          "descrizione": "Pela le mele",
+          "durata_min": 8,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "pela",
+          "ingrediente": "mele",
+          "attesa_max_min": 30,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Taglia le mele a spicchi, togli il torsolo e affettale sottili",
+          "durata_min": 10,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "taglia",
+          "ingrediente": "mele",
+          "attesa_max_min": 30,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Grattugia la scorza del limone",
+          "durata_min": 2,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "grattugia",
+          "ingrediente": "limone",
+          "attesa_max_min": 30,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Monta uova e zucchero con le fruste fino a un composto chiaro e spumoso, poi aggiungi il sale",
+          "durata_min": 8,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Unisci il burro tiepido, la cannella e la scorza e sbatti ancora",
+          "durata_min": 3,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Setaccia farina e lievito e incorpora il latte poco alla volta",
+          "durata_min": 5,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Unisci le mele e mescola",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Imburra e zucchera lo stampo, versa il composto e livella",
+          "durata_min": 3,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 15,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Inforna",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Cuoci in forno statico",
+          "durata_min": 55,
+          "impegno": "passivo",
+          "luogo": "forno",
+          "temperatura_min": 165,
+          "temperatura_max": 190,
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno",
+            "temperatura"
+          ],
+          "_nota": "GZ: 180 °C per 55 min."
+        },
+        {
+          "descrizione": "Sforna",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Lascia intiepidire, sforma e spolvera con lo zucchero a velo",
+          "durata_min": 30,
+          "impegno": "passivo",
+          "luogo": "banco",
+          "attesa_max_min": null,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Risotto alla zucca",
+      "porzioni_base": 4,
+      "fonte": "https://ricette.giallozafferano.it/Risotto-alla-zucca.html",
+      "ingredienti": [
+        {
+          "nome": "riso",
+          "quantita": 320,
+          "unita": "g"
+        },
+        {
+          "nome": "zucca",
+          "quantita": 750,
+          "unita": "g"
+        },
+        {
+          "nome": "cipolla",
+          "quantita": 100,
+          "unita": "g"
+        },
+        {
+          "nome": "brodo vegetale",
+          "quantita": 1.5,
+          "unita": "l"
+        },
+        {
+          "nome": "parmigiano",
+          "quantita": 80,
+          "unita": "g"
+        },
+        {
+          "nome": "vino bianco",
+          "quantita": 60,
+          "unita": "ml"
+        },
+        {
+          "nome": "burro",
+          "quantita": 50,
+          "unita": "g"
+        },
+        {
+          "nome": "olio",
+          "quantita": 1,
+          "unita": "filo",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "sale",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "pepe",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        }
+      ],
+      "passaggi": [
+        {
+          "descrizione": "Prepara il brodo vegetale con il dado e tienilo caldo",
+          "durata_min": 10,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentolino",
+          "attesa_max_min": 60,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ],
+          "_nota": "Brodo pronto (Star): resta sul fuoco fino a \"Togli il brodo dal fuoco\"."
+        },
+        {
+          "descrizione": "Pela la zucca e togli i semi",
+          "durata_min": 5,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "pela",
+          "ingrediente": "zucca",
+          "attesa_max_min": 180,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Taglia la zucca a cubetti",
+          "durata_min": 8,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "taglia",
+          "ingrediente": "zucca",
+          "attesa_max_min": 180,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Trita la cipolla",
+          "durata_min": 4,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "trita",
+          "ingrediente": "cipolla",
+          "attesa_max_min": 120,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Cuoci la cipolla con olio e un pizzico di sale a fuoco dolce finché tenera",
+          "durata_min": 10,
+          "impegno": "interrompibile",
+          "luogo": "fornello",
+          "utensile": "tegame",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Aggiungi la zucca, rosolala e cuocila con il brodo un mestolo alla volta finché cremosa",
+          "durata_min": 23,
+          "impegno": "interrompibile",
+          "luogo": "fornello",
+          "utensile": "tegame",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno"
+          ],
+          "_nota": "GZ: qualche minuto di rosolatura + circa 20 min."
+        },
+        {
+          "descrizione": "Tosta il riso a fuoco alto, sfuma con il vino e versalo nel tegame della zucca",
+          "durata_min": 5,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno",
+            "utensile"
+          ],
+          "_nota": "GZ usa un secondo tegame: con un tegame solo ho messo la padella."
+        },
+        {
+          "descrizione": "Cuoci il riso aggiungendo brodo caldo al bisogno",
+          "durata_min": 18,
+          "impegno": "interrompibile",
+          "luogo": "fornello",
+          "utensile": "tegame",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Togli il brodo dal fuoco",
+          "durata_min": 1,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "pentolino",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Manteca a fuoco spento con burro e parmigiano, regola di sale e pepe",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "tegame",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Lascia riposare un minuto e servi",
+          "durata_min": 2,
+          "impegno": "passivo",
+          "luogo": "banco",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Gnocchi di patate",
+      "porzioni_base": 4,
+      "fonte": "https://ricette.giallozafferano.it/Gnocchi-di-patate.html",
+      "_nota": "Versione con uova. GZ non indica un condimento.",
+      "ingredienti": [
+        {
+          "nome": "patate",
+          "quantita": 1,
+          "unita": "kg"
+        },
+        {
+          "nome": "farina",
+          "quantita": 300,
+          "unita": "g"
+        },
+        {
+          "nome": "uova",
+          "quantita": 1,
+          "unita": "pz"
+        },
+        {
+          "nome": "sale",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "semola",
+          "quantita": 2,
+          "unita": "cucchiaio",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "acqua",
+          "quantita": 3,
+          "unita": "l",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "sale grosso",
+          "quantita": 1,
+          "unita": "cucchiaio",
+          "_stimati": [
+            "quantita"
+          ]
+        }
+      ],
+      "passaggi": [
+        {
+          "descrizione": "Lava le patate",
+          "durata_min": 3,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "lava",
+          "ingrediente": "patate",
+          "attesa_max_min": 60,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Copri le patate di acqua fredda e porta a bollore",
+          "durata_min": 15,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentola grande",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Lessa le patate finché la forchetta entra facilmente",
+          "durata_min": 35,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentola grande",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno"
+          ],
+          "_nota": "GZ: 30-40 min dal bollore."
+        },
+        {
+          "descrizione": "Scola le patate",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "utensile": "pentola grande",
+          "attesa_max_min": 5,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Setaccia la farina a fontana e schiaccia sopra le patate calde con la buccia",
+          "durata_min": 8,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 5,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Aggiungi l'uovo sbattuto con il sale e impasta senza lavorare troppo",
+          "durata_min": 8,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 15,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Forma filoncini di 2 cm con la semola, taglia i tocchetti e rigali",
+          "durata_min": 25,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 120,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ],
+          "_nota": "Attesa 120: per GZ gli gnocchi crudi reggono un paio d'ore."
+        },
+        {
+          "descrizione": "Porta a bollore l'acqua salata",
+          "durata_min": 15,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentola grande",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Cuoci gli gnocchi pochi per volta e scolali quando vengono a galla",
+          "durata_min": 6,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "pentola grande",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Patate al forno",
+      "porzioni_base": 4,
+      "fonte": "https://ricette.giallozafferano.it/Patate-al-forno.html",
+      "_nota": "Modificata: niente sbollentatura, le patate vanno crude in forno. Durata presa dall'arrosto con patate di GZ (patate crude a tocchetti: 20 + 40-45 min a 200 °C).",
+      "ingredienti": [
+        {
+          "nome": "patate",
+          "quantita": 1,
+          "unita": "kg"
+        },
+        {
+          "nome": "rosmarino",
+          "quantita": 2,
+          "unita": "pz"
+        },
+        {
+          "nome": "aglio",
+          "quantita": 2,
+          "unita": "spicchio"
+        },
+        {
+          "nome": "timo",
+          "quantita": 2,
+          "unita": "pz"
+        },
+        {
+          "nome": "olio",
+          "quantita": 2,
+          "unita": "cucchiaio",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "sale",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "pepe",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        }
+      ],
+      "passaggi": [
+        {
+          "descrizione": "Lava le patate",
+          "durata_min": 3,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "lava",
+          "ingrediente": "patate",
+          "attesa_max_min": 60,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Pela le patate",
+          "durata_min": 8,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "pela",
+          "ingrediente": "patate",
+          "attesa_max_min": 60,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Taglia le patate a cubetti di circa 2 cm",
+          "durata_min": 8,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "taglia",
+          "ingrediente": "patate",
+          "attesa_max_min": 60,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Condisci con timo, sale, pepe e olio e mescola",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 15,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Trasferisci nella teglia unta con rosmarino e aglio",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 15,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Inforna",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Cuoci in forno (mescola a metà cottura)",
+          "durata_min": 60,
+          "impegno": "passivo",
+          "luogo": "forno",
+          "temperatura_min": 180,
+          "temperatura_max": 220,
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno"
+          ],
+          "_nota": "Intervallo 180-220 deciso da te. A temperatura più bassa le patate crude cuociono più lentamente: la durata resta fissa."
+        },
+        {
+          "descrizione": "Sforna, togli l'aglio e servi",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 15,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Arrosto di vitello al forno",
+      "porzioni_base": 4,
+      "fonte": "https://ricette.giallozafferano.it/Arrosto-di-vitello-al-forno-con-patate.html",
+      "_nota": "Da GZ (arrosto con patate, per 6): ridotto a 4 e senza patate, che sono la ricetta Patate al forno.",
+      "ingredienti": [
+        {
+          "nome": "vitello",
+          "quantita": 670,
+          "unita": "g"
+        },
+        {
+          "nome": "vino bianco",
+          "quantita": 55,
+          "unita": "ml"
+        },
+        {
+          "nome": "rosmarino",
+          "quantita": 1,
+          "unita": "pz"
+        },
+        {
+          "nome": "olio",
+          "quantita": 2,
+          "unita": "filo",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "sale",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "pepe",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        }
+      ],
+      "passaggi": [
+        {
+          "descrizione": "Pulisci la carne dai tessuti connettivi",
+          "durata_min": 5,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 30,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Lega la carne con lo spago a gabbia",
+          "durata_min": 5,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 30,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Sala, pepa e massaggia la carne e infila il rosmarino sotto lo spago",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 30,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Rosola la carne in padella con olio abbondante a fuoco medio-alto, un minuto per lato senza muoverla",
+          "durata_min": 5,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Sfuma con il vino bianco finché evapora",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Togli la carne dalla padella e mettila nella teglia, tenendo da parte il fondo",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno",
+            "utensile"
+          ]
+        },
+        {
+          "descrizione": "Inforna",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Cuoci in forno statico",
+          "durata_min": 40,
+          "impegno": "passivo",
+          "luogo": "forno",
+          "temperatura_min": 185,
+          "temperatura_max": 210,
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno",
+            "temperatura"
+          ],
+          "_nota": "GZ: 40-45 min a 200 °C (35 nelle FAQ)."
+        },
+        {
+          "descrizione": "Sforna",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Lascia riposare l'arrosto",
+          "durata_min": 10,
+          "impegno": "passivo",
+          "luogo": "banco",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Scalda il fondo in padella e versalo sull'arrosto",
+          "durata_min": 2,
+          "impegno": "interrompibile",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Togli lo spago, affetta e servi",
+          "durata_min": 5,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 15,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Bavette al pesto",
+      "porzioni_base": 4,
+      "fonte": "https://ricette.giallozafferano.it/Bavette-al-pesto.html",
+      "_nota": "Il pesto viene prima dell'acqua: con l'ordine rigido non si fanno insieme.",
+      "ingredienti": [
+        {
+          "nome": "bavette",
+          "quantita": 320,
+          "unita": "g"
+        },
+        {
+          "nome": "basilico",
+          "quantita": 50,
+          "unita": "g"
+        },
+        {
+          "nome": "aglio",
+          "quantita": 0.5,
+          "unita": "spicchio"
+        },
+        {
+          "nome": "pinoli",
+          "quantita": 15,
+          "unita": "g"
+        },
+        {
+          "nome": "parmigiano",
+          "quantita": 70,
+          "unita": "g"
+        },
+        {
+          "nome": "pecorino",
+          "quantita": 30,
+          "unita": "g"
+        },
+        {
+          "nome": "olio",
+          "quantita": 100,
+          "unita": "g"
+        },
+        {
+          "nome": "sale grosso",
+          "quantita": 1,
+          "unita": "cucchiaio",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "acqua",
+          "quantita": 3,
+          "unita": "l",
+          "_stimati": [
+            "quantita"
+          ]
+        }
+      ],
+      "passaggi": [
+        {
+          "descrizione": "Pulisci il basilico con un panno morbido",
+          "durata_min": 3,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "lava",
+          "ingrediente": "basilico",
+          "attesa_max_min": 60,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Pesta l'aglio con qualche grano di sale grosso nel mortaio",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Aggiungi il basilico e pesta finché esce un liquido verde",
+          "durata_min": 6,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Unisci i pinoli e pesta fino a crema",
+          "durata_min": 3,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Aggiungi i formaggi poco alla volta e l'olio a filo, mescolando fino a una salsa omogenea",
+          "durata_min": 4,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 60,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Porta a bollore l'acqua salata",
+          "durata_min": 15,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentola grande",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Cuoci la pasta",
+          "durata_min": 10,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentola grande",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "In padella a fuoco spento stempera il pesto con acqua di cottura, unisci la pasta scolata, mescola e servi",
+          "durata_min": 3,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno",
+            "utensile"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Spaghetti alla carbonara",
+      "porzioni_base": 4,
+      "fonte": "https://ricette.giallozafferano.it/Spaghetti-alla-Carbonara.html",
+      "_nota": "Mantecatura nella padella del guanciale invece che in un tegame a parte.",
+      "ingredienti": [
+        {
+          "nome": "spaghetti",
+          "quantita": 320,
+          "unita": "g"
+        },
+        {
+          "nome": "guanciale",
+          "quantita": 150,
+          "unita": "g"
+        },
+        {
+          "nome": "tuorli",
+          "quantita": 6,
+          "unita": "pz"
+        },
+        {
+          "nome": "pecorino",
+          "quantita": 50,
+          "unita": "g"
+        },
+        {
+          "nome": "pepe",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "acqua",
+          "quantita": 3,
+          "unita": "l",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "sale grosso",
+          "quantita": 1,
+          "unita": "cucchiaio",
+          "_stimati": [
+            "quantita"
+          ]
+        }
+      ],
+      "passaggi": [
+        {
+          "descrizione": "Togli la cotenna e taglia il guanciale a striscioline di 1 cm",
+          "durata_min": 5,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "taglia",
+          "ingrediente": "guanciale",
+          "attesa_max_min": 60,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Separa i tuorli e sbattili con pecorino e pepe fino a una crema liscia",
+          "durata_min": 4,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 30,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Rosola il guanciale in padella a fiamma medio-alta e mettilo da parte, lasciando il grasso",
+          "durata_min": 10,
+          "impegno": "interrompibile",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 30,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Porta a bollore l'acqua salata",
+          "durata_min": 15,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentola grande",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Cuoci gli spaghetti al dente",
+          "durata_min": 10,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentola grande",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ],
+          "_nota": "GZ: tempo della confezione."
+        },
+        {
+          "descrizione": "Scola la pasta nella padella con un mestolo di acqua di cottura e saltala brevemente",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "A fuoco spento unisci la crema di uova e il guanciale, mescola velocemente e servi subito",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno",
+            "utensile"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Vellutata di zucca",
+      "porzioni_base": 4,
+      "fonte": "https://ricette.giallozafferano.it/Vellutata-di-zucca.html",
+      "ingredienti": [
+        {
+          "nome": "zucca",
+          "quantita": 1.5,
+          "unita": "kg"
+        },
+        {
+          "nome": "porro",
+          "quantita": 150,
+          "unita": "g"
+        },
+        {
+          "nome": "brodo vegetale",
+          "quantita": 800,
+          "unita": "ml"
+        },
+        {
+          "nome": "panna",
+          "quantita": 100,
+          "unita": "ml"
+        },
+        {
+          "nome": "nocciole",
+          "quantita": 80,
+          "unita": "g"
+        },
+        {
+          "nome": "rosmarino",
+          "quantita": 2,
+          "unita": "pz"
+        },
+        {
+          "nome": "noce moscata",
+          "quantita": 1,
+          "unita": "pizzico"
+        },
+        {
+          "nome": "olio",
+          "quantita": 2,
+          "unita": "filo",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "sale",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "pepe",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        }
+      ],
+      "passaggi": [
+        {
+          "descrizione": "Prepara il brodo vegetale con il dado e tienilo caldo",
+          "durata_min": 10,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentolino",
+          "attesa_max_min": 60,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ],
+          "_nota": "Brodo pronto (Star): resta sul fuoco fino a \"Togli il brodo dal fuoco\"."
+        },
+        {
+          "descrizione": "Pela la zucca e togli i semi",
+          "durata_min": 8,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "pela",
+          "ingrediente": "zucca",
+          "attesa_max_min": 180,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Taglia 1 kg di polpa a cubetti",
+          "durata_min": 8,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "taglia",
+          "ingrediente": "zucca",
+          "attesa_max_min": 180,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Taglia il porro a rondelle",
+          "durata_min": 3,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "taglia",
+          "ingrediente": "porro",
+          "attesa_max_min": 120,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Soffriggi il porro nell'olio a fuoco medio-basso",
+          "durata_min": 5,
+          "impegno": "interrompibile",
+          "luogo": "fornello",
+          "utensile": "tegame",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Unisci la zucca, mescola qualche minuto e copri con il brodo caldo",
+          "durata_min": 4,
+          "impegno": "interrompibile",
+          "luogo": "fornello",
+          "utensile": "tegame",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Togli il brodo dal fuoco",
+          "durata_min": 1,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "pentolino",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Cuoci mescolando spesso finché la zucca è quasi sfatta",
+          "durata_min": 28,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "tegame",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min"
+          ],
+          "_nota": "GZ: 25-30 min."
+        },
+        {
+          "descrizione": "Aggiungi sale, pepe, noce moscata e quasi tutta la panna e frulla con il mixer",
+          "durata_min": 5,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "tegame",
+          "attesa_max_min": 30,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Trita grossolanamente le nocciole",
+          "durata_min": 3,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "trita",
+          "ingrediente": "nocciole",
+          "attesa_max_min": 120,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Tosta le nocciole con il rosmarino e un filo d'olio",
+          "durata_min": 4,
+          "impegno": "interrompibile",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 30,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Guarnisci con la panna rimasta, le nocciole e il rosmarino",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 15,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Risotto allo zafferano",
+      "porzioni_base": 4,
+      "fonte": "https://ricette.giallozafferano.it/Risotto-allo-Zafferano.html",
+      "_nota": "Zafferano in bustina sciolto nel brodo, niente infusione di 6 ore. Tutto nel tegame (GZ usa padella + tegame).",
+      "ingredienti": [
+        {
+          "nome": "riso",
+          "quantita": 320,
+          "unita": "g"
+        },
+        {
+          "nome": "zafferano",
+          "quantita": 1,
+          "unita": "pz"
+        },
+        {
+          "nome": "cipolla",
+          "quantita": 0.5,
+          "unita": "pz"
+        },
+        {
+          "nome": "vino bianco",
+          "quantita": 40,
+          "unita": "ml"
+        },
+        {
+          "nome": "brodo vegetale",
+          "quantita": 1,
+          "unita": "l"
+        },
+        {
+          "nome": "grana",
+          "quantita": 80,
+          "unita": "g"
+        },
+        {
+          "nome": "burro",
+          "quantita": 75,
+          "unita": "g"
+        },
+        {
+          "nome": "olio",
+          "quantita": 1,
+          "unita": "filo",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "sale",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        }
+      ],
+      "passaggi": [
+        {
+          "descrizione": "Prepara il brodo vegetale con il dado, sciogli lo zafferano in un mestolo e tieni caldo",
+          "durata_min": 10,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentolino",
+          "attesa_max_min": 60,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ],
+          "_nota": "Brodo pronto (Star) e zafferano in bustina."
+        },
+        {
+          "descrizione": "Trita finemente la cipolla",
+          "durata_min": 3,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "trita",
+          "ingrediente": "cipolla",
+          "attesa_max_min": 120,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Fai appassire la cipolla con un giro d'olio a fuoco minimo",
+          "durata_min": 12,
+          "impegno": "interrompibile",
+          "luogo": "fornello",
+          "utensile": "tegame",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno",
+            "utensile"
+          ],
+          "_nota": "GZ: 10-15 min."
+        },
+        {
+          "descrizione": "Tosta il riso mescolando",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "tegame",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno",
+            "utensile"
+          ]
+        },
+        {
+          "descrizione": "Sfuma con il vino bianco finché evapora",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "tegame",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno",
+            "utensile"
+          ]
+        },
+        {
+          "descrizione": "Cuoci aggiungendo brodo caldo un mestolo alla volta",
+          "durata_min": 15,
+          "impegno": "interrompibile",
+          "luogo": "fornello",
+          "utensile": "tegame",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno",
+            "utensile"
+          ]
+        },
+        {
+          "descrizione": "Unisci lo zafferano sciolto e termina la cottura regolando di sale",
+          "durata_min": 3,
+          "impegno": "interrompibile",
+          "luogo": "fornello",
+          "utensile": "tegame",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno",
+            "utensile"
+          ]
+        },
+        {
+          "descrizione": "Togli il brodo dal fuoco",
+          "durata_min": 1,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "pentolino",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "A fuoco spento manteca con burro e grana freddi e servi",
+          "durata_min": 3,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "tegame",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno",
+            "utensile"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Riso alla cantonese",
+      "porzioni_base": 4,
+      "fonte": "https://ricette.giallozafferano.it/Riso-alla-cantonese.html",
+      "_nota": "Wok → padella. Riso e piselli nel pentolino.",
+      "ingredienti": [
+        {
+          "nome": "riso",
+          "quantita": 300,
+          "unita": "g"
+        },
+        {
+          "nome": "acqua",
+          "quantita": 1.3,
+          "unita": "l",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "piselli",
+          "quantita": 100,
+          "unita": "g"
+        },
+        {
+          "nome": "prosciutto cotto",
+          "quantita": 150,
+          "unita": "g"
+        },
+        {
+          "nome": "uova",
+          "quantita": 3,
+          "unita": "pz"
+        },
+        {
+          "nome": "vino di riso",
+          "quantita": 30,
+          "unita": "ml"
+        },
+        {
+          "nome": "curry",
+          "quantita": 1,
+          "unita": "cucchiaino"
+        },
+        {
+          "nome": "olio di semi",
+          "quantita": 2,
+          "unita": "cucchiaio",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "sale",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "pepe bianco",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        }
+      ],
+      "passaggi": [
+        {
+          "descrizione": "Sciacqua il riso più volte finché l'acqua è limpida",
+          "durata_min": 3,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "lava",
+          "ingrediente": "riso",
+          "attesa_max_min": 60,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Copri il riso con l'acqua e porta a bollore",
+          "durata_min": 5,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentolino",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno",
+            "utensile"
+          ]
+        },
+        {
+          "descrizione": "Cuoci coperto a fiamma minima senza mescolare",
+          "durata_min": 10,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentolino",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno",
+            "utensile"
+          ]
+        },
+        {
+          "descrizione": "Spegni, trasferisci il riso in una ciotola e lascia raffreddare",
+          "durata_min": 30,
+          "impegno": "passivo",
+          "luogo": "banco",
+          "utensile": "pentolino",
+          "attesa_max_min": 240,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno",
+            "utensile"
+          ]
+        },
+        {
+          "descrizione": "Porta a bollore l'acqua per i piselli",
+          "durata_min": 8,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentolino",
+          "attesa_max_min": 5,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno",
+            "utensile"
+          ]
+        },
+        {
+          "descrizione": "Sbollenta i piselli e scolali",
+          "durata_min": 4,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentolino",
+          "attesa_max_min": 120,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno",
+            "utensile"
+          ]
+        },
+        {
+          "descrizione": "Taglia il prosciutto cotto",
+          "durata_min": 3,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "taglia",
+          "ingrediente": "prosciutto cotto",
+          "attesa_max_min": 120,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Sbatti le uova in una ciotolina",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 30,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Strapazza le uova nell'olio caldo",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno",
+            "utensile"
+          ]
+        },
+        {
+          "descrizione": "Sfuma con il vino di riso, sala, pepa, unisci il riso e il curry e mescola",
+          "durata_min": 3,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno",
+            "utensile"
+          ]
+        },
+        {
+          "descrizione": "Unisci prosciutto e piselli e salta a fuoco vivo",
+          "durata_min": 3,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno",
+            "utensile"
+          ]
+        },
+        {
+          "descrizione": "Compatta il riso in una ciotola e rovescialo sul piatto",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 15,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Pasta zucca e salsiccia",
+      "porzioni_base": 4,
+      "fonte": "https://ricette.giallozafferano.it/Pasta-zucca-e-salsiccia.html",
+      "ingredienti": [
+        {
+          "nome": "tortiglioni",
+          "quantita": 320,
+          "unita": "g"
+        },
+        {
+          "nome": "zucca",
+          "quantita": 400,
+          "unita": "g"
+        },
+        {
+          "nome": "salsiccia",
+          "quantita": 250,
+          "unita": "g"
+        },
+        {
+          "nome": "cipolla",
+          "quantita": 0.5,
+          "unita": "pz"
+        },
+        {
+          "nome": "parmigiano",
+          "quantita": 50,
+          "unita": "g"
+        },
+        {
+          "nome": "rosmarino",
+          "quantita": 1,
+          "unita": "pz",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "olio",
+          "quantita": 2,
+          "unita": "cucchiaio"
+        },
+        {
+          "nome": "sale",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "acqua",
+          "quantita": 3,
+          "unita": "l",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "sale grosso",
+          "quantita": 1,
+          "unita": "cucchiaio",
+          "_stimati": [
+            "quantita"
+          ]
+        }
+      ],
+      "passaggi": [
+        {
+          "descrizione": "Togli il budello alla salsiccia e sgranala",
+          "durata_min": 3,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 30,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Rosola la salsiccia schiacciandola fino a doratura, poi mettila da parte coperta",
+          "durata_min": 6,
+          "impegno": "interrompibile",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 60,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Trita la cipolla",
+          "durata_min": 3,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "trita",
+          "ingrediente": "cipolla",
+          "attesa_max_min": 120,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Pela la zucca e togli semi e filamenti",
+          "durata_min": 5,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "pela",
+          "ingrediente": "zucca",
+          "attesa_max_min": 180,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Taglia la zucca a cubetti",
+          "durata_min": 6,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "taglia",
+          "ingrediente": "zucca",
+          "attesa_max_min": 180,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Porta a bollore l'acqua salata per la pasta",
+          "durata_min": 15,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentola grande",
+          "attesa_max_min": 30,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Nella stessa padella soffriggi la cipolla, unisci zucca, rosmarino e un mestolo di acqua di cottura",
+          "durata_min": 4,
+          "impegno": "interrompibile",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Cuoci, togli il rosmarino e schiaccia la zucca in purea",
+          "durata_min": 18,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 15,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno"
+          ],
+          "_nota": "GZ: 15-20 min."
+        },
+        {
+          "descrizione": "Unisci la salsiccia alla purea",
+          "durata_min": 1,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 15,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Cuoci i tortiglioni al dente",
+          "durata_min": 12,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentola grande",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Scola nella padella, aggiungi acqua di cottura e parmigiano e salta per un minuto",
+          "durata_min": 3,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Gnocchi alla sorrentina",
+      "porzioni_base": 4,
+      "fonte": "https://ricette.giallozafferano.it/Gnocchi-alla-sorrentina.html",
+      "_nota": "Gnocchi fatti in casa dentro la ricetta. Il sugo viene prima delle patate (ordine rigido).",
+      "ingredienti": [
+        {
+          "nome": "patate",
+          "quantita": 1,
+          "unita": "kg"
+        },
+        {
+          "nome": "farina",
+          "quantita": 300,
+          "unita": "g"
+        },
+        {
+          "nome": "uova",
+          "quantita": 1,
+          "unita": "pz"
+        },
+        {
+          "nome": "sale",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "semola",
+          "quantita": 2,
+          "unita": "cucchiaio",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "passata di pomodoro",
+          "quantita": 600,
+          "unita": "g"
+        },
+        {
+          "nome": "basilico",
+          "quantita": 6,
+          "unita": "pz"
+        },
+        {
+          "nome": "aglio",
+          "quantita": 1,
+          "unita": "spicchio"
+        },
+        {
+          "nome": "olio",
+          "quantita": 2,
+          "unita": "filo",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "mozzarella",
+          "quantita": 250,
+          "unita": "g"
+        },
+        {
+          "nome": "parmigiano",
+          "quantita": 70,
+          "unita": "g"
+        },
+        {
+          "nome": "acqua",
+          "quantita": 3,
+          "unita": "l",
+          "_stimati": [
+            "quantita"
+          ]
+        }
+      ],
+      "passaggi": [
+        {
+          "descrizione": "Prepara il sugo con olio, aglio intero, passata, sale e basilico e cuoci coperto a fiamma medio-bassa",
+          "durata_min": 32,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "tegame",
+          "attesa_max_min": 90,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ],
+          "_nota": "GZ: circa 30 min."
+        },
+        {
+          "descrizione": "Lava le patate",
+          "durata_min": 3,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "lava",
+          "ingrediente": "patate",
+          "attesa_max_min": 60,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Lessa le patate finché la forchetta entra facilmente",
+          "durata_min": 40,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentola grande",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno",
+            "utensile"
+          ],
+          "_nota": "GZ: 30-40 min, in un tegame."
+        },
+        {
+          "descrizione": "Scola le patate e schiacciale calde sulla farina a fontana",
+          "durata_min": 8,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "utensile": "pentola grande",
+          "attesa_max_min": 5,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Aggiungi uovo e sale, impasta velocemente e copri con un canovaccio",
+          "durata_min": 6,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 30,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Porta a bollore l'acqua salata",
+          "durata_min": 15,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentola grande",
+          "attesa_max_min": 30,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Forma i bigoli con la semola, taglia gli gnocchi e rigali",
+          "durata_min": 25,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 60,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Togli l'aglio dal sugo e versane quasi tutto in una ciotola capiente",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "utensile": "tegame",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Taglia la mozzarella a dadini",
+          "durata_min": 3,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "taglia",
+          "ingrediente": "mozzarella",
+          "attesa_max_min": 60,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Lessa gli gnocchi in 2-3 riprese, scolali e passali nel sugo",
+          "durata_min": 8,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "pentola grande",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Componi la pirofila: sugo, strati di gnocchi, mozzarella e parmigiano",
+          "durata_min": 5,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Inforna",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Gratina in forno con il grill",
+          "durata_min": 5,
+          "impegno": "passivo",
+          "luogo": "forno",
+          "temperatura_min": 240,
+          "temperatura_max": 250,
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno",
+            "temperatura"
+          ],
+          "_nota": "GZ: 250 °C grill per 5 min."
+        },
+        {
+          "descrizione": "Sforna e servi ben caldo",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Gnocchi alla sorrentina veloci",
+      "porzioni_base": 4,
+      "fonte": "https://ricette.giallozafferano.it/Gnocchi-alla-sorrentina.html",
+      "_nota": "Variante della sorrentina con gli gnocchi del supermercato.",
+      "ingredienti": [
+        {
+          "nome": "gnocchi",
+          "quantita": 800,
+          "unita": "g",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "passata di pomodoro",
+          "quantita": 600,
+          "unita": "g"
+        },
+        {
+          "nome": "basilico",
+          "quantita": 6,
+          "unita": "pz"
+        },
+        {
+          "nome": "aglio",
+          "quantita": 1,
+          "unita": "spicchio"
+        },
+        {
+          "nome": "olio",
+          "quantita": 2,
+          "unita": "filo",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "sale",
+          "quantita": 1,
+          "unita": "pizzico",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "mozzarella",
+          "quantita": 250,
+          "unita": "g"
+        },
+        {
+          "nome": "parmigiano",
+          "quantita": 70,
+          "unita": "g"
+        },
+        {
+          "nome": "acqua",
+          "quantita": 3,
+          "unita": "l",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "sale grosso",
+          "quantita": 1,
+          "unita": "cucchiaio",
+          "_stimati": [
+            "quantita"
+          ]
+        }
+      ],
+      "passaggi": [
+        {
+          "descrizione": "Prepara il sugo con olio, aglio intero, passata, sale e basilico e cuoci coperto a fiamma medio-bassa",
+          "durata_min": 32,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "tegame",
+          "attesa_max_min": 90,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Porta a bollore l'acqua salata",
+          "durata_min": 15,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentola grande",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Togli l'aglio dal sugo e versane quasi tutto in una ciotola capiente",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "utensile": "tegame",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Taglia la mozzarella a dadini",
+          "durata_min": 3,
+          "impegno": "interrompibile",
+          "luogo": "banco",
+          "azione": "taglia",
+          "ingrediente": "mozzarella",
+          "attesa_max_min": 60,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Cuoci gli gnocchi, scolali quando vengono a galla e passali nel sugo",
+          "durata_min": 5,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "pentola grande",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Componi la pirofila: sugo, strati di gnocchi, mozzarella e parmigiano",
+          "durata_min": 5,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Inforna",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Gratina in forno con il grill",
+          "durata_min": 5,
+          "impegno": "passivo",
+          "luogo": "forno",
+          "temperatura_min": 240,
+          "temperatura_max": 250,
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno",
+            "temperatura"
+          ]
+        },
+        {
+          "descrizione": "Sforna e servi ben caldo",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Pasta al pesto veloce",
+      "porzioni_base": 4,
+      "fonte": "https://ricette.giallozafferano.it/Bavette-al-pesto.html",
+      "_nota": "Variante delle bavette al pesto con il pesto pronto.",
+      "ingredienti": [
+        {
+          "nome": "bavette",
+          "quantita": 320,
+          "unita": "g"
+        },
+        {
+          "nome": "pesto pronto",
+          "quantita": 190,
+          "unita": "g",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "acqua",
+          "quantita": 3,
+          "unita": "l",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "sale grosso",
+          "quantita": 1,
+          "unita": "cucchiaio",
+          "_stimati": [
+            "quantita"
+          ]
+        }
+      ],
+      "passaggi": [
+        {
+          "descrizione": "Porta a bollore l'acqua salata",
+          "durata_min": 15,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentola grande",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Cuoci la pasta",
+          "durata_min": 10,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentola grande",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "In padella a fuoco spento stempera il pesto con acqua di cottura, unisci la pasta scolata, mescola e servi",
+          "durata_min": 3,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno",
+            "utensile"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Pasta al pomodoro veloce",
+      "porzioni_base": 4,
+      "fonte": null,
+      "_nota": "Ricetta base con il sugo pronto. La padella resta sul fuoco basso mentre cuoce la pasta.",
+      "ingredienti": [
+        {
+          "nome": "spaghetti",
+          "quantita": 320,
+          "unita": "g"
+        },
+        {
+          "nome": "sugo di pomodoro pronto",
+          "quantita": 400,
+          "unita": "g",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "parmigiano",
+          "quantita": 40,
+          "unita": "g",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "acqua",
+          "quantita": 3,
+          "unita": "l",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "sale grosso",
+          "quantita": 1,
+          "unita": "cucchiaio",
+          "_stimati": [
+            "quantita"
+          ]
+        }
+      ],
+      "passaggi": [
+        {
+          "descrizione": "Scalda il sugo pronto in padella a fuoco basso",
+          "durata_min": 5,
+          "impegno": "interrompibile",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 30,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Porta a bollore l'acqua salata",
+          "durata_min": 15,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentola grande",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Cuoci la pasta",
+          "durata_min": 10,
+          "impegno": "passivo",
+          "luogo": "fornello",
+          "utensile": "pentola grande",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Scola la pasta nella padella con il sugo, salta un minuto e servi con il parmigiano",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Petto di pollo in padella",
+      "porzioni_base": 4,
+      "fonte": "https://ricette.giallozafferano.it/Petto-di-pollo-in-padella.html",
+      "ingredienti": [
+        {
+          "nome": "petto di pollo",
+          "quantita": 800,
+          "unita": "g"
+        },
+        {
+          "nome": "aglio",
+          "quantita": 3,
+          "unita": "spicchio"
+        },
+        {
+          "nome": "rosmarino",
+          "quantita": 2,
+          "unita": "pz"
+        },
+        {
+          "nome": "salvia",
+          "quantita": 4,
+          "unita": "pz"
+        },
+        {
+          "nome": "olio",
+          "quantita": 1,
+          "unita": "filo",
+          "_stimati": [
+            "quantita"
+          ]
+        },
+        {
+          "nome": "vino bianco",
+          "quantita": 100,
+          "unita": "ml"
+        },
+        {
+          "nome": "sale",
+          "quantita": 1,
+          "unita": "pizzico"
+        },
+        {
+          "nome": "pepe",
+          "quantita": 1,
+          "unita": "pizzico"
+        }
+      ],
+      "passaggi": [
+        {
+          "descrizione": "Scalda l'olio in padella con gli spicchi d'aglio schiacciati",
+          "durata_min": 2,
+          "impegno": "interrompibile",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Adagia le fette di pollo con rosmarino e salvia e rosolale a fiamma vivace, girandole a metà",
+          "durata_min": 14,
+          "impegno": "interrompibile",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "impegno"
+          ],
+          "_nota": "GZ: 6-7 minuti per lato."
+        },
+        {
+          "descrizione": "Sfuma con il vino, fai evaporare, abbassa la fiamma e regola di sale e pepe",
+          "durata_min": 3,
+          "impegno": "esclusivo",
+          "luogo": "fornello",
+          "utensile": "padella",
+          "attesa_max_min": 0,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno"
+          ]
+        },
+        {
+          "descrizione": "Trasferisci sul piatto con il fondo di cottura e guarnisci con salvia e rosmarino",
+          "durata_min": 2,
+          "impegno": "esclusivo",
+          "luogo": "banco",
+          "utensile": "padella",
+          "attesa_max_min": 10,
+          "_stimati": [
+            "attesa_max_min",
+            "durata_min",
+            "impegno",
+            "utensile"
+          ]
+        }
+      ]
+    }
+  ]
+}
