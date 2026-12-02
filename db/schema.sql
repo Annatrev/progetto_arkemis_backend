@@ -21,7 +21,7 @@ CREATE TABLE utenti (
 );
 CREATE UNIQUE INDEX utenti_username_unico ON utenti (lower(username));
 
--- Le ricette. Sono le stesse per tutti e nell'MVP arrivano solo dal seed.
+-- Le ricette. Sono le stesse per tutti e nell'MVP arrivano solo da db/ricette.json (carica_ricette.py).
 CREATE TABLE ricette (
     id             SERIAL PRIMARY KEY,
     nome           TEXT NOT NULL UNIQUE,

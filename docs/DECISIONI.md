@@ -41,10 +41,11 @@ Per ogni scelta di progetto il riferimento è il repository del corso: https://g
 - Forno: temperature a multipli di 5; intervallo nel seed = GZ −15 / +10; teglie insieme alla temperatura a metà dell'intervallo comune.
 - Regola del fuoco **senza colonne nuove**: una pentola resta sul fuoco fino al passaggio successivo che la usa; se nessun passaggio successivo la usa, lascia il fuoco alla fine del suo ultimo passaggio al fornello (il seed non va corretto).
 
-## Ricette (seed)
+## Ricette (caricate con `carica_ricette.py`)
 - 21 ricette (16 da Giallo Zafferano + petto di pollo in padella + arrosto di vitello al forno (da GZ, senza patate) + 3 veloci: sorrentina con gnocchi del supermercato, pasta al pesto pronto, pasta al pomodoro con sugo pronto) → `ricette.json` (209 passaggi, caricato con successo nello schema v0.3). Patate al forno modificate: crude in forno, 180–220 °C, 60 min + `RICETTE_REVISIONE.md` con i valori ricavati in corsivo.
 - Regole: nomi generici degli ingredienti (tuorli separati dalle uova, "pasta sfoglia rotonda"); brodo pronto (dado Star, 10 min nel pentolino); zafferano in bustina; primi e secondi per 4, torte intere con le porzioni reali; unità senza "q.b.".
-- Il seed si carica con `psql -f schema.sql` + `python seed.py` (da scrivere), che legge il JSON e ignora i campi che iniziano con `_`.
+- Si caricano con `psql -f schema.sql` + `python carica_ricette.py`, che legge il JSON, lo controlla con Pydantic e ignora i campi che iniziano con `_`. Nome scelto il 02/12: "seed" non è usato nel corso.
+- Tolto il campo `fonte` da `ricette.json` (02/12): non serve all'app; i link restano in `RICETTE_REVISIONE.md`.
 - Da correggere: le attese dei passaggi delle nocciole nella vellutata (la zuppa può aspettare più di un'ora dopo essere stata frullata).
 
 ## Struttura dei repository
@@ -56,17 +57,17 @@ Backend (codice nella cartella principale):
   CLAUDE.md
   db/        schema.sql · ricette.json · cucinata_esempio.sql
   docs/      DECISIONI.md · DATABASE.md · OTTIMIZZATORE.md · PRESENTAZIONE.md · USER_STORIES.md · FEEDBACK_USER_STORIES.md · RICETTE_REVISIONE.md
-  main.py · database.py · modelli.py · sicurezza.py · seed.py · ottimizzatore/ · test_*.py
+  main.py · database.py · modelli.py · sicurezza.py · carica_ricette.py · ottimizzatore/ · test_*.py
   requirements.txt · .env.example · .gitignore · .github/workflows/controlli.yml (cartella: .)
 ```
 `ottimizzatore/` contiene `contratto.py`, `vincoli_cucina.py`, `parametri.py`, `calcolo.py`, `modello.py`, `piano.py`, `verifica.py`, `finto.py` + `piano_esempio.json`, `README.md` (mappa in `OTTIMIZZATORE.md`, sezione 6). Test: `test_ottimizzatore.py` nella cartella principale.
 
 Frontend: solo il progetto Next.js, con un suo `CLAUDE.md` che rimanda al repo del backend.
 
-Database `cucina`, test su `cucina_test` (rifatto da schema + seed + cucinata di esempio), nome letto dalla variabile `CUCINA_DB` come `AGRABAH_DB` nel corso.
+Database `cucina`, test su `cucina_test` (rifatto prima di ogni test da schema + `carica_ricette` + cucinata di esempio, come in Agrabah), nome letto dalla variabile `CUCINA_DB` come `AGRABAH_DB` nel corso.
 
 ## Cucinata di esempio (dati di test per ogni fase: DB, ottimizzatore, backend, demo)
-File `cucinata_esempio.sql` (richiede schema + seed). Utente `anna`, giorno 06/12/2026:
+File `cucinata_esempio.sql` (richiede schema + ricette caricate). Utente `anna`, giorno 06/12/2026:
 
 | Ricetta | Prontezza |
 |---|---|
@@ -98,8 +99,8 @@ Cosa prova: 4 teglie con intervallo comune 185–190 °C ma limite 3, e cotture 
 - [x] Struttura della cartella `ottimizzatore/` e lavoro in parallelo → `OTTIMIZZATORE.md` sezioni 6–7 (proposta applicata nel codice, da confermare)
 - [x] Ottimizzatore scritto e testato (01/12): 50 test, demo 155 min di forno, inizio 16:37, ottimo dimostrato; `cucinata_esempio.sql` con il piano vero
 - [ ] Da confermare: impegno di "Spegni il forno" (ora `esclusivo`)
-- [ ] Creare i DB `cucina` e `cucina_test`; riprovare su PostgreSQL 18 con seed e cucinata di esempio quando c'è `seed.py`
-- [ ] Backend + API (con `piano_finto` nei test), `seed.py`
+- [x] DB `cucina` e `cucina_test` creati; `carica_ricette.py` + test sulle ricette in `test_cucina.py` (02/12, PostgreSQL 18)
+- [ ] Backend + API (con `piano_finto` nei test)
 
 ## Questioni aperte
 - Come assicurarsi di togliere le cose dal fuoco/forno quando sono pronte: proposta del riquadro "In corso" (sopra), da confermare col frontend.
