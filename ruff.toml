@@ -1,3 +1,6 @@
-# Depends(...) nei parametri delle rotte e' il modo di FastAPI
+# Depends(...) nei parametri e timezone.utc sono scritti come nel corso
+[lint]
+ignore = ["UP017"]
+
 [lint.flake8-bugbear]
 extend-immutable-calls = ["fastapi.Depends"]

@@ -11,6 +11,10 @@
 5. [Registrazione: gli stampi](#5-registrazione-gli-stampi)
 6. [Registrazione: la rotta `POST /utenti`](#6-registrazione-la-rotta-post-utenti)
 7. [Ruff e `ruff.toml`](#7-ruff-e-rufftoml)
+8. [Il token (`crea_token`)](#8-il-token-crea_token)
+9. [Il controllore (`utente_corrente`)](#9-il-controllore-utente_corrente)
+10. [Il login: `POST /login`](#10-il-login-post-login)
+11. [Chi sono: `GET /me`](#11-chi-sono-get-me)
 
 Glossario veloce in fondo.
 
@@ -125,7 +129,7 @@ class Utente(BaseModel):
 ```python
 @app.post("/utenti", status_code=status.HTTP_201_CREATED)
 def registrazione(dati: UtenteNuovo, db: Session = Depends(get_db)) -> Utente:
-    utente = UtenteDB(username=dati.username, nome=dati.nome, password_hash=calcola_hash(dati.password))
+    utente = UtenteDB(username=dati.username.lower(), nome=dati.nome, password_hash=calcola_hash(dati.password))
     db.add(utente)
     try:
         db.commit()
@@ -142,6 +146,7 @@ Riga per riga:
 - **`db: Session = Depends(get_db)`**: FastAPI chiama `get_db` (in `database.py`) e ci passa una sessione aperta sul database: la "presa" del corso.
 - **`-> Utente`**: il **filtro della risposta**. Restituiamo la riga intera del database (impronta compresa), ma esce solo quello che c'è nello stampo `Utente`. ("Lo stampo della risposta è un filtro", dal libro.)
 - **`UtenteDB(...)`**: prepara la nuova riga di `utenti`. Al posto della password, la sua impronta: la password in chiaro vive solo in questa riga.
+- **`dati.username.lower()`**: lo username si salva **in minuscolo** ("Marco" → "marco"). Così al login basta fare `.lower()` anche su quello che scrive l'utente, e i due si trovano sempre. Il nome da mostrare ("Ciao, Marco") è `nome`, che resta com'è.
 - **`db.add(utente)`**: mette la riga "in coda", non la scrive ancora.
 - **`db.commit()`**: la scrive davvero.
 - **`except IntegrityError`** — *differenza col libro*: il libro controlla prima (`if dati.username in abbonati`). Noi lasciamo decidere il **database**: in `schema.sql` c'è `CREATE UNIQUE INDEX ... ON utenti (lower(username))`, cioè "non possono esistere due username uguali **in minuscolo**". Se c'è "anna" e arriva "Anna", il database rifiuta e Python riceve `IntegrityError`. Vantaggi:
@@ -159,11 +164,133 @@ Riga per riga:
 ## 7. Ruff e `ruff.toml`
 
 - **Ruff** controlla il codice (import inutili, ordine degli import, errori comuni). Prima di ogni push: `ruff check .` deve dire "All checks passed!". `ruff check --fix .` sistema da solo quello che può (es. l'ordine degli import).
-- La versione installata segnala `Depends(...)` scritto come valore predefinito di un parametro, che è proprio il modo di FastAPI e del corso. `ruff.toml` gli dice che va bene:
+- La versione installata (0.17) segnala due cose che invece sono scritte come nel corso: `Depends(...)` come valore predefinito di un parametro, e `timezone.utc` (vorrebbe `datetime.UTC`, che è la stessa cosa). `ruff.toml` gli dice che vanno bene:
   ```toml
+  [lint]
+  ignore = ["UP017"]
+
   [lint.flake8-bugbear]
   extend-immutable-calls = ["fastapi.Depends"]
   ```
+
+---
+
+## 8. Il token (`crea_token`)
+
+Dopo il login non si manda più la password a ogni richiesta: si manda un **token**, un "biglietto" firmato che dice *chi sei* e *fino a quando vale*. È un **JWT** (JSON Web Token). Il codice è quello di Wonka (`crea_biglietto`) con i nomi di Agrabah.
+
+```python
+load_dotenv(Path(__file__).parent / ".env")
+SECRET_KEY = os.environ.get("SECRET_KEY")
+if not SECRET_KEY:
+    raise RuntimeError("Manca SECRET_KEY: crea il file .env")
+
+ALGORITMO = "HS256"
+DURATA = timedelta(hours=12)
+
+
+def crea_token(utente_id: int) -> str:
+    scadenza = datetime.now(timezone.utc) + DURATA
+    dati = {"sub": str(utente_id), "exp": scadenza}
+    return jwt.encode(dati, SECRET_KEY, algorithm=ALGORITMO)
+```
+
+- **`load_dotenv(...)`** legge il file `.env` (accanto a `sicurezza.py`) e mette le sue righe nelle variabili d'ambiente. **`os.environ.get("SECRET_KEY")`** prende la chiave segreta.
+  - La chiave sta nel `.env`, **mai nel codice e mai su GitHub**: chi ha la chiave può creare token falsi validi.
+  - Se manca, il programma si ferma subito con un messaggio chiaro (`RuntimeError`), invece di partire e fallire dopo.
+  - Nei test la chiave è finta: `os.environ["SECRET_KEY"] = ...` in cima a `test_cucina.py`. `load_dotenv` non sovrascrive una variabile già impostata, quindi i test usano quella finta. Deve essere lunga almeno 32 caratteri, altrimenti `jwt` avvisa che è poco sicura.
+- **`ALGORITMO = "HS256"`**: il modo in cui si firma il token (quello del corso).
+- **`DURATA = timedelta(hours=12)`**: il token dura **12 ore** (US02: una giornata di cucina). Nel corso erano 30 minuti; a noi serve di più per non dover rientrare a metà cucinata.
+- **`crea_token(utente_id)`**:
+  - `scadenza`: adesso **in UTC** più 12 ore. UTC, perché l'ora "di Roma" cambia con l'ora legale; UTC no.
+  - `dati`: il contenuto del token. **`"sub"`** (*subject*, "di chi è") è l'id dell'utente **scritto come testo** (`str`), come vuole lo standard; **`"exp"`** è la scadenza.
+  - `jwt.encode(...)` mette insieme i dati e li **firma** con la chiave segreta. Esce una stringa tipo `eyJhbGciOi...`.
+- ⚠ Il contenuto del token **si legge senza chiave** (non è segreto, è solo firmato): mai metterci password o dati privati. La firma serve a un'altra cosa: se qualcuno cambia `"sub"` per fingersi un altro, la firma non torna più e il token viene rifiutato.
+
+---
+
+## 9. Il controllore (`utente_corrente`)
+
+È la funzione che sta "all'ingresso" delle rotte protette: legge il token, lo controlla e restituisce l'utente. Si usa con `Depends`. È `bambino_corrente` di Wonka con i nostri nomi.
+
+```python
+controllore = HTTPBearer(auto_error=False)
+
+
+def utente_corrente(header: HTTPAuthorizationCredentials | None = Depends(controllore),
+                    db: Session = Depends(get_db)) -> UtenteDB:
+    if header is None:
+        raise HTTPException(status_code=401, detail="Manca il token")
+    try:
+        dati = jwt.decode(header.credentials, SECRET_KEY, algorithms=[ALGORITMO])
+        utente = db.get(UtenteDB, int(dati["sub"]))
+    except jwt.InvalidTokenError:
+        utente = None
+    if utente is None:
+        raise HTTPException(status_code=401, detail="Token non valido")
+    return utente
+```
+
+- **`HTTPBearer`** legge l'header della richiesta `Authorization: Bearer <token>`. Su `/docs` fa comparire il lucchetto **Authorize**, dove si incolla il token.
+  - **`auto_error=False`**: se l'header manca, invece di rispondere da solo con il 401 in inglese ("Not authenticated"), ci passa `None` e il messaggio lo scegliamo noi.
+- **Due `Depends`** nei parametri: il token (dal controllore) e la sessione del database (da `get_db`). Una dipendenza può usare altre dipendenze.
+- I tre casi:
+  1. **`header is None`** → nessun token → 401 "Manca il token".
+  2. **`jwt.decode(...)`** controlla **la firma** (il token l'abbiamo fatto noi?) e **la scadenza** (`exp` è passato?). Se qualcosa non va solleva `jwt.InvalidTokenError` → `utente = None`. Se va bene, `db.get(UtenteDB, int(dati["sub"]))` cerca l'utente per id (`int` perché nel token l'id è testo).
+  3. **`utente is None`** → token falso, scaduto, o di un utente che non c'è più → 401 "Token non valido".
+- Se tutto va bene **restituisce l'utente** (`UtenteDB`, la riga del database): la rotta lo riceve già pronto.
+- **Il token non lo legge la rotta**: lo legge il controllore. La rotta dice solo `Depends(utente_corrente)`, e il 401 non lo scrive lei.
+
+---
+
+## 10. Il login: `POST /login`
+
+```python
+class Credenziali(BaseModel):
+    username: str
+    password: str
+
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
+
+@app.post("/login")
+def login(dati: Credenziali, db: Session = Depends(get_db)) -> Token:
+    utente = db.scalar(select(UtenteDB).where(UtenteDB.username == dati.username.lower()))
+    if utente is None or not password_giusta(dati.password, utente.password_hash):
+        raise HTTPException(status_code=401, detail="Username o password sbagliati")
+    return Token(access_token=crea_token(utente.id), token_type="bearer")
+```
+
+- **`Credenziali`**: quello che arriva (username e password, in JSON). Qui niente `Field`: al login non controlliamo le lunghezze, controlliamo solo se sono giusti.
+- **`Token`**: quello che esce. `access_token` è il token, `token_type` vale sempre `"bearer"` ("al portatore": chi lo mostra, passa). Sono i nomi che si aspettano gli strumenti (Postman, `/docs`).
+- **`@app.post("/login")`** senza `status_code`: va bene il 200 normale (non nasce niente di nuovo).
+- **`db.scalar(select(UtenteDB).where(...))`** (BIGINO del giorno 9: "uno, per un altro campo (o None)"): cerca **una** riga per username. Non si può usare `db.get`, che cerca solo per id. Se non c'è, restituisce `None`.
+  - **`dati.username.lower()`**: lo username è salvato in minuscolo (capitolo 6), quindi cerchiamo in minuscolo: "Marco" trova "marco".
+- **`if utente is None or not password_giusta(...)`**: due modi di sbagliare (utente che non c'è, password sbagliata), **una sola risposta**: 401 "Username o password sbagliati". Se dicessimo "questo username non esiste", chiunque potrebbe scoprire chi è iscritto provando una lista di nomi.
+  - Se `utente is None` è vero, Python non guarda nemmeno la seconda parte (`or`): così non si prova a leggere `utente.password_hash` di un utente che non c'è.
+- **`return Token(...)`**: crea il token con l'id dell'utente e lo restituisce. Il frontend lo salva e lo manda a ogni richiesta.
+
+---
+
+## 11. Chi sono: `GET /me`
+
+```python
+@app.get("/me")
+def chi_sono(utente: UtenteDB = Depends(utente_corrente)) -> Utente:
+    return utente
+```
+
+- È la prima **rotta protetta**: `Depends(utente_corrente)` fa passare la richiesta dal controllore. Senza token valido non si arriva nemmeno alla riga `return`: il controllore ha già risposto 401.
+- **Chi sei lo dice il token**, non l'URL né il corpo: non esiste un modo per chiedere `/me` di un altro.
+- **`-> Utente`**: il filtro, come nella registrazione. Il controllore restituisce la riga intera (impronta compresa), ma esce solo `id`, `username`, `nome`.
+- Tutte le prossime rotte (ricette, cucinata) avranno lo stesso `Depends(utente_corrente)`: US02 dice che senza token tutte le rotte tranne registrazione e login rispondono 401.
+
+**I codici HTTP:** login 200 / 401 · `/me` 200 / 401 ("Manca il token", "Token non valido").
+
+**Provare a mano su `/docs`:** `POST /login` → copia `access_token` → lucchetto **Authorize** in alto → incolla → `GET /me`.
 
 ---
 
@@ -175,3 +302,7 @@ Riga per riga:
 - **422 / 409 / 401 / 404 / 400**: dati rifiutati da Pydantic / doppione nel DB / senza token o credenziali sbagliate / non esiste / dati validi ma la regola non li accetta.
 - **`commit` / `rollback` / `flush` / `refresh`**: salva per sempre / annulla / manda al DB senza salvare per sempre (per avere l'id) / rilegge dal DB.
 - **Fixture**: funzione che pytest esegue prima dei test (la nostra rifà il database).
+- **Token / JWT**: biglietto firmato con `sub` (chi sei) ed `exp` (scadenza); si manda nell'header `Authorization: Bearer <token>`.
+- **`SECRET_KEY`**: la chiave che firma i token; sta solo nel `.env`.
+- **Controllore / dipendenza**: funzione usata con `Depends` che sta all'ingresso di una rotta (es. `get_db`, `utente_corrente`).
+- **UTC**: l'ora "universale", senza ora legale; si usa per le scadenze.

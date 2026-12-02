@@ -31,7 +31,7 @@ FastAPI · PostgreSQL · SQLAlchemy 2 (`Mapped`, `mapped_column`) · Pydantic ·
 ## Convenzioni
 - Nomi in italiano, `snake_case`, tabelle al plurale.
 - Valori fissi: `TEXT ... CHECK (col IN (...))` nel DB e `Literal[...]` in Pydantic, con gli stessi valori.
-- Username senza distinzione tra maiuscole e minuscole: il login cerca con `lower(...)`.
+- Username senza distinzione tra maiuscole e minuscole: si salva in minuscolo (`dati.username.lower()` nella registrazione) e il login cerca con `.lower()`; l'indice `lower(username)` dello schema resta come protezione.
 
 ## Promemoria per il backend
 1. `ricette_ingredienti.quantita` è `NUMERIC`: in Pydantic va `Decimal`, non `float`.

@@ -1,11 +1,12 @@
 from fastapi import Depends, FastAPI, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from database import get_db
 from modelli import UtenteDB
-from sicurezza import calcola_hash
+from sicurezza import calcola_hash, crea_token, password_giusta, utente_corrente
 
 app = FastAPI(title="Organizzatore di giornate in cucina")
 
@@ -23,6 +24,16 @@ class Utente(BaseModel):
     nome: str
 
 
+class Credenziali(BaseModel):
+    username: str
+    password: str
+
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
+
 @app.get("/")
 def home():
     return {"app": "Organizzatore di giornate in cucina"}
@@ -30,7 +41,7 @@ def home():
 
 @app.post("/utenti", status_code=status.HTTP_201_CREATED)
 def registrazione(dati: UtenteNuovo, db: Session = Depends(get_db)) -> Utente:
-    utente = UtenteDB(username=dati.username, nome=dati.nome, password_hash=calcola_hash(dati.password))
+    utente = UtenteDB(username=dati.username.lower(), nome=dati.nome, password_hash=calcola_hash(dati.password))
     db.add(utente)
     try:
         db.commit()
@@ -38,4 +49,17 @@ def registrazione(dati: UtenteNuovo, db: Session = Depends(get_db)) -> Utente:
         db.rollback()
         raise HTTPException(status_code=409, detail="Username già in uso")
     db.refresh(utente)
+    return utente
+
+
+@app.post("/login")
+def login(dati: Credenziali, db: Session = Depends(get_db)) -> Token:
+    utente = db.scalar(select(UtenteDB).where(UtenteDB.username == dati.username.lower()))
+    if utente is None or not password_giusta(dati.password, utente.password_hash):
+        raise HTTPException(status_code=401, detail="Username o password sbagliati")
+    return Token(access_token=crea_token(utente.id), token_type="bearer")
+
+
+@app.get("/me")
+def chi_sono(utente: UtenteDB = Depends(utente_corrente)) -> Utente:
     return utente

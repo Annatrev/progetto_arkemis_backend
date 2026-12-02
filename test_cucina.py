@@ -4,7 +4,7 @@ from pathlib import Path
 
 # i test usano cucina_test e una chiave finta, cosi' non toccano i miei dati
 os.environ["CUCINA_DB"] = "cucina_test"
-os.environ["SECRET_KEY"] = "chiave-solo-per-i-test"
+os.environ["SECRET_KEY"] = "chiave-solo-per-i-test-dell-organizzatore"
 
 import jwt
 import psycopg
@@ -164,7 +164,7 @@ def test_login_giusto():
     assert risposta.status_code == 200, "Manca la rotta POST /login?"
     token = risposta.json()
     assert token["token_type"] == "bearer"
-    dentro = jwt.decode(token["access_token"], "chiave-solo-per-i-test", algorithms=["HS256"])
+    dentro = jwt.decode(token["access_token"], "chiave-solo-per-i-test-dell-organizzatore", algorithms=["HS256"])
     assert dentro["sub"] == str(marco_id), 'Nel token, "sub" è l\'id dell\'utente, scritto come testo'
     assert "exp" in dentro, 'Nel token manca "exp", la scadenza'
 
@@ -172,7 +172,7 @@ def test_login_giusto():
 def test_login_token_dura_12_ore():
     utente_nel_database()
     token = client.post("/login", json={"username": "marco", "password": "polenta-e-funghi"}).json()
-    dentro = jwt.decode(token["access_token"], "chiave-solo-per-i-test", algorithms=["HS256"])
+    dentro = jwt.decode(token["access_token"], "chiave-solo-per-i-test-dell-organizzatore", algorithms=["HS256"])
     durata = datetime.fromtimestamp(dentro["exp"], timezone.utc) - datetime.now(timezone.utc)
     assert timedelta(hours=11, minutes=59) < durata <= timedelta(hours=12), "Il token dura 12 ore"
 
@@ -218,7 +218,7 @@ def test_token_falso():
 def test_token_scaduto():
     marco_id = utente_nel_database()
     ieri = datetime.now(timezone.utc) - timedelta(days=1)
-    scaduto = jwt.encode({"sub": str(marco_id), "exp": ieri}, "chiave-solo-per-i-test", algorithm="HS256")
+    scaduto = jwt.encode({"sub": str(marco_id), "exp": ieri}, "chiave-solo-per-i-test-dell-organizzatore", algorithm="HS256")
     risposta = client.get("/me", headers={"Authorization": f"Bearer {scaduto}"})
     assert risposta.status_code == 401, "Il token scaduto non vale: jwt.decode guarda exp"
     assert risposta.json()["detail"] == "Token non valido"
