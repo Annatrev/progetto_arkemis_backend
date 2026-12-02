@@ -169,12 +169,12 @@ def test_login_giusto():
     assert "exp" in dentro, 'Nel token manca "exp", la scadenza'
 
 
-def test_login_token_dura_12_ore():
+def test_login_token_dura_18_ore():
     utente_nel_database()
     token = client.post("/login", json={"username": "marco", "password": "polenta-e-funghi"}).json()
     dentro = jwt.decode(token["access_token"], "chiave-solo-per-i-test-dell-organizzatore", algorithms=["HS256"])
     durata = datetime.fromtimestamp(dentro["exp"], timezone.utc) - datetime.now(timezone.utc)
-    assert timedelta(hours=11, minutes=59) < durata <= timedelta(hours=12), "Il token dura 12 ore"
+    assert timedelta(hours=17, minutes=59) < durata <= timedelta(hours=18), "Il token dura 18 ore"
 
 
 def test_login_con_le_maiuscole():
@@ -222,3 +222,21 @@ def test_token_scaduto():
     risposta = client.get("/me", headers={"Authorization": f"Bearer {scaduto}"})
     assert risposta.status_code == 401, "Il token scaduto non vale: jwt.decode guarda exp"
     assert risposta.json()["detail"] == "Token non valido"
+
+
+# ------------------------------------------------------------ US04 · elenco ricette
+def test_ricette_tutte():
+    marco_id = utente_nel_database()
+    risposta = client.get("/ricette", headers=con_token(marco_id))
+    assert risposta.status_code == 200, "Manca la rotta GET /ricette"
+    ricette = risposta.json()
+    assert len(ricette) == 21, "Ci sono tutte le 21 ricette di ricette.json"
+    assert ricette[0] == {"id": 10, "nome": "Arrosto di vitello al forno", "porzioni_base": 4}, \
+        "Ogni ricetta ha id, nome, porzioni_base: è lo stampo Ricetta"
+    nomi = [r["nome"] for r in ricette]
+    assert nomi == sorted(nomi), "Le ricette vanno in ordine alfabetico: order_by(RicettaDB.nome)"
+
+
+def test_ricette_senza_login():
+    risposta = client.get("/ricette")
+    assert risposta.status_code == 401, "Senza token: 401. Nel def manca Depends(utente_corrente)?"

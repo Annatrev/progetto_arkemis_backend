@@ -15,6 +15,7 @@
 9. [Il controllore (`utente_corrente`)](#9-il-controllore-utente_corrente)
 10. [Il login: `POST /login`](#10-il-login-post-login)
 11. [Chi sono: `GET /me`](#11-chi-sono-get-me)
+12. [L'elenco delle ricette: `GET /ricette`](#12-lelenco-delle-ricette-get-ricette)
 
 Glossario veloce in fondo.
 
@@ -186,7 +187,7 @@ if not SECRET_KEY:
     raise RuntimeError("Manca SECRET_KEY: crea il file .env")
 
 ALGORITMO = "HS256"
-DURATA = timedelta(hours=12)
+DURATA = timedelta(hours=18)
 
 
 def crea_token(utente_id: int) -> str:
@@ -200,9 +201,9 @@ def crea_token(utente_id: int) -> str:
   - Se manca, il programma si ferma subito con un messaggio chiaro (`RuntimeError`), invece di partire e fallire dopo.
   - Nei test la chiave è finta: `os.environ["SECRET_KEY"] = ...` in cima a `test_cucina.py`. `load_dotenv` non sovrascrive una variabile già impostata, quindi i test usano quella finta. Deve essere lunga almeno 32 caratteri, altrimenti `jwt` avvisa che è poco sicura.
 - **`ALGORITMO = "HS256"`**: il modo in cui si firma il token (quello del corso).
-- **`DURATA = timedelta(hours=12)`**: il token dura **12 ore** (US02: una giornata di cucina). Nel corso erano 30 minuti; a noi serve di più per non dover rientrare a metà cucinata.
+- **`DURATA = timedelta(hours=18)`**: il token dura **18 ore** (US02: una giornata di cucina). Nel corso erano 30 minuti; a noi serve di più per non dover rientrare a metà cucinata.
 - **`crea_token(utente_id)`**:
-  - `scadenza`: adesso **in UTC** più 12 ore. UTC, perché l'ora "di Roma" cambia con l'ora legale; UTC no.
+  - `scadenza`: adesso **in UTC** più 18 ore. UTC, perché l'ora "di Roma" cambia con l'ora legale; UTC no.
   - `dati`: il contenuto del token. **`"sub"`** (*subject*, "di chi è") è l'id dell'utente **scritto come testo** (`str`), come vuole lo standard; **`"exp"`** è la scadenza.
   - `jwt.encode(...)` mette insieme i dati e li **firma** con la chiave segreta. Esce una stringa tipo `eyJhbGciOi...`.
 - ⚠ Il contenuto del token **si legge senza chiave** (non è segreto, è solo firmato): mai metterci password o dati privati. La firma serve a un'altra cosa: se qualcuno cambia `"sub"` per fingersi un altro, la firma non torna più e il token viene rifiutato.
@@ -294,6 +295,53 @@ def chi_sono(utente: UtenteDB = Depends(utente_corrente)) -> Utente:
 
 ---
 
+## 12. L'elenco delle ricette: `GET /ricette`
+
+È la US04: chi ha fatto il login vede tutte le ricette, con nome e porzioni, in ordine alfabetico.
+
+**Lo stampo** (in `main.py`, vicino agli altri):
+
+```python
+class Ricetta(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    nome: str
+    porzioni_base: int
+```
+
+- È lo stampo **in uscita**, il filtro, come `Utente`: dice quali campi della riga `RicettaDB` arrivano al frontend.
+- **`from_attributes=True`**: la rotta restituisce righe del database (oggetti `RicettaDB`), non dizionari. Con questa riga Pydantic legge i campi dall'oggetto (`ricetta.nome`), non da un dizionario (`ricetta["nome"]`). È lo stesso motivo per cui c'è in `Utente`.
+- I nomi dei campi sono **uguali alle colonne** (`porzioni_base`, non `porzioni`): è così che Pydantic sa dove trovarli.
+- **`id`** serve al frontend: quando sceglierà le ricette per la cucinata, manderà gli id.
+
+**La rotta:**
+
+```python
+@app.get("/ricette")
+def lista_ricette(utente: UtenteDB = Depends(utente_corrente), db: Session = Depends(get_db)) -> list[Ricetta]:
+    return db.scalars(select(RicettaDB).order_by(RicettaDB.nome)).all()
+```
+
+È la rotta `GET /sale` di Wonka, con in più il login.
+
+- **`Depends(utente_corrente)`**: la rotta è protetta, come `/me` (capitolo 9). Senza token → 401 e la riga `return` non parte. Il parametro `utente` non lo usiamo, perché le ricette sono uguali per tutti; serve solo a far passare la richiesta dal controllore.
+- **`Depends(get_db)`**: la sessione del database, come nelle altre rotte.
+- **`select(RicettaDB)`**: "prendi le ricette" (vuol dire `SELECT * FROM ricette`).
+- **`.order_by(RicettaDB.nome)`**: in ordine di nome, dalla A alla Z (`ORDER BY nome`). Senza `order_by` il database le restituisce nell'ordine che vuole lui, quindi non c'è garanzia.
+- **`db.scalars(...)`**: esegue la query e dà **tante** righe (BIGINO del giorno 9). `db.scalar` senza la s, quello del login, ne dà **una**.
+- **`.all()`**: mette le righe in una lista.
+- **`-> list[Ricetta]`**: una lista di stampi `Ricetta`. FastAPI passa ogni riga nel filtro, quindi escono solo `id`, `nome` e `porzioni_base`.
+
+**I test** (`test_ricette_tutte`, `test_ricette_senza_login`):
+- 21 ricette, cioè tutte quelle di `ricette.json`;
+- la prima è `{"id": 10, "nome": "Arrosto di vitello al forno", "porzioni_base": 4}`: questo controlla la forma dello stampo. L'id è 10 perché è la decima ricetta di `ricette.json`;
+- `nomi == sorted(nomi)`: la lista dei nomi è uguale alla stessa lista ordinata da Python, quindi l'ordine è alfabetico;
+- senza token → 401.
+
+**Provare a mano su `/docs`:** login → **Authorize** → `GET /ricette` → **Try it out** → **Execute**. Senza Authorize: 401 "Manca il token".
+
+---
+
 ## Glossario
 
 - **Hash / impronta**: il risultato a senso unico di una password; si salva al posto della password.
@@ -305,4 +353,6 @@ def chi_sono(utente: UtenteDB = Depends(utente_corrente)) -> Utente:
 - **Token / JWT**: biglietto firmato con `sub` (chi sei) ed `exp` (scadenza); si manda nell'header `Authorization: Bearer <token>`.
 - **`SECRET_KEY`**: la chiave che firma i token; sta solo nel `.env`.
 - **Controllore / dipendenza**: funzione usata con `Depends` che sta all'ingresso di una rotta (es. `get_db`, `utente_corrente`).
+- **`scalar` / `scalars`**: esegue una query e dà una riga (o `None`) / tante righe (con `.all()` diventano una lista).
+- **`order_by`**: l'ordine delle righe (`ORDER BY` in SQL); senza, l'ordine non è garantito.
 - **UTC**: l'ora "universale", senza ora legale; si usa per le scadenze.

@@ -5,7 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from database import get_db
-from modelli import UtenteDB
+from modelli import RicettaDB, UtenteDB
 from sicurezza import calcola_hash, crea_token, password_giusta, utente_corrente
 
 app = FastAPI(title="Organizzatore di giornate in cucina")
@@ -32,6 +32,13 @@ class Credenziali(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str
+
+
+class Ricetta(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    nome: str
+    porzioni_base: int
 
 
 @app.get("/")
@@ -63,3 +70,8 @@ def login(dati: Credenziali, db: Session = Depends(get_db)) -> Token:
 @app.get("/me")
 def chi_sono(utente: UtenteDB = Depends(utente_corrente)) -> Utente:
     return utente
+
+
+@app.get("/ricette")
+def lista_ricette(utente: UtenteDB = Depends(utente_corrente), db: Session = Depends(get_db)) -> list[Ricetta]:
+    return db.scalars(select(RicettaDB).order_by(RicettaDB.nome)).all()

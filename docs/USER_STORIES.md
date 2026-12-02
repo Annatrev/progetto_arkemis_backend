@@ -25,7 +25,7 @@ Come nuovo utente voglio registrarmi con username, nome e password, così posso 
 Come utente voglio fare login e restare collegato, così non devo rientrare a metà cucinata.
 - [ ] [API] `POST /login` (corpo JSON con `username` e `password`) con credenziali giuste → 200 con `access_token` e `token_type` = `"bearer"`. Lo username non distingue maiuscole e minuscole.
 - [ ] [API] Credenziali sbagliate → 401 "Username o password sbagliati", lo stesso messaggio sia per username sia per password errati.
-- [ ] [API] Il token dura 12 ore (una giornata di cucina).
+- [ ] [API] Il token dura 18 ore (una giornata di cucina).
 - [ ] [API] Senza token valido (mancante, falso o scaduto) tutte le rotte tranne registrazione e login rispondono 401.
 - [ ] [UI] Se una richiesta risponde 401, torno alla pagina di login.
 - [ ] [UI] Link "Non hai un account? Registrati".
