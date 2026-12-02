@@ -118,16 +118,16 @@ Regole, obiettivo, vincoli fissi, parametri e ipotesi accettate sono in **`OTTIM
 - test sul seed (sul DB `cucina_test`, dopo il seed): `ordine` senza buchi; attesa vuota solo sull'ultimo passaggio di una ricetta; cotture in forno con attesa 0; ogni cottura in forno preceduta da "Inforna"; ingredienti delle azioni presenti nella ricetta. "Inforna" serve all'ottimizzatore per infornare a riscaldamento finito → **test sul seed**
 - una cucinata ha almeno una ricetta → backend
 - ognuno vede solo la sua cucinata → filtro sull'utente del token in ogni query
-- `passo_corrente` dentro la lunghezza del piano e forma del JSON → Pydantic (quando decidiamo la forma del piano)
+- `passo_corrente` dentro la lunghezza del piano e forma del JSON → Pydantic (`Piano` in `ottimizzatore/contratto.py`)
 
 ## Promemoria
 
-1. Il piano **non deve dipendere dal seed**: salvare i testi completi (descrizione, ricetta, orari), non solo gli id dei passaggi. Da fare quando decidiamo la forma del piano.
+1. Il piano **non deve dipendere dal seed**: salvare i testi completi (descrizione, ricetta, orari), non solo gli id dei passaggi. Deciso: si salva `piano.model_dump()` (forma in `OTTIMIZZATORE.md`, sezione 5).
 2. Quando si potranno creare ricette (fase 2), decidere se limitare l'ampiezza dell'intervallo di temperatura: la durata resta fissa.
 3. Test sul seed (sul DB `cucina_test`, dopo il seed): `ordine` senza buchi; attesa vuota solo sull'ultimo passaggio di una ricetta; cotture in forno con attesa 0; ogni cottura in forno preceduta da "Inforna"; ingredienti delle azioni presenti nella ricetta.
 4. Valori fissi: confermare col docente CHECK + `Literal`.
 5. Backend: nei modelli Pydantic `ricette_ingredienti.quantita` (NUMERIC) va dichiarata `Decimal`, non `float`.
-6. Backend: controllare che `passo_corrente` (indice nell'array del piano, da 0) non superi il numero di passi.
+6. Backend: controllare che `passo_corrente` (indice nella lista `passi` del piano, da 0) non superi il numero di passi.
 7. `TIME` senza fuso orario va bene solo perché l'app gira in locale: da ripensare se va online (insieme al controllo "inizio non prima di adesso").
 8. Seed e fuoco: la pentola lascia il fuoco da sola alla fine del suo ultimo passaggio al fornello (regola in `OTTIMIZZATORE.md`). Un passaggio esplicito ("togli dal fuoco" o un passaggio al banco con quella pentola) serve **solo** se la pentola deve lasciare il fuoco e viene usata di nuovo più avanti nella stessa ricetta.
 9. Seed: la vellutata può essere frullata più di un'ora prima di servirla, perché le attese dei passaggi delle nocciole sono lunghe. Da correggere.
@@ -137,7 +137,6 @@ Regole, obiettivo, vincoli fissi, parametri e ipotesi accettate sono in **`OTTIM
 
 ## Da decidere più avanti
 
-- Forma del JSON del piano: è il contratto tra backend e ottimizzatore, si decide in `OTTIMIZZATORE.md` (sezione 5) prima di dividere il lavoro.
 - Come assicurarsi di togliere le cose dal fuoco o dal forno quando sono pronte (stesso problema del popup rimandato).
 - Porzioni modificabili: a fine MVP (scalare solo le quantità; pizzico, filo, cucchiaino non si scalano).
 
