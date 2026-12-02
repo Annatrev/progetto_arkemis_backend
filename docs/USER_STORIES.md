@@ -1,5 +1,5 @@
 # USER STORIES — Organizzatore di giornate in cucina
-> v0.3 · 02/12/2026 · Story map: https://claude.ai/artifact/AQhyDvv1Wkgb764dVicWe2
+> v0.4 · 02/12/2026 · Story map: https://claude.ai/artifact/AQhyDvv1Wkgb764dVicWe2
 > Formato: **Come** chi cucina **voglio**… **così**… · I criteri di accettazione sono i test da scrivere prima della rotta.
 > **[API]** = test del backend (pytest) · **[UI]** = comportamento del frontend · **⚠** = valore proposto, da confermare.
 > Utente unico nell'MVP: **chi cucina** (con account). Regole dell'ottimizzatore: `OTTIMIZZATORE.md`. Decisioni: `DECISIONI.md`.
@@ -17,6 +17,15 @@ Un passo = test + codice + capitolo di `SPIEGAZIONI.md` + un commit. Ogni passo 
 - [ ] 7. La mia cucinata · `GET /cucinata` · US26, US10 (il piano salvato non cambia)
 - [ ] 8. Iniziamo · `POST /cucinata/inizia` · US20
 - [ ] 9. Avanti, indietro, fine · `PATCH /cucinata/passo` · US21, US25
+- [ ] 10. CORS per il frontend · `CORSMiddleware` con `allow_origins=["http://localhost:3000"]`, come `meraviglie-api` (giorno 15)
+
+## Ordine del frontend
+Tre schermate per l'MVP, più una se avanza tempo. Niente home: dopo il login si arriva alla Nuova cucinata.
+
+1. **Registrazione e Login** · US01, US02
+2. **Nuova cucinata** · US04, US06, US07, US10 (e il pulsante "Vedi l'ultima cucinata" / "Riprendi" di US26)
+3. **Passo passo**, che si apre con la **schermata d'inizio** ("Ciao, <nome>", inizio, fine, forno, "Iniziamo") · US20, US21, US23, US25
+4. *Se avanza tempo:* **Elenco dei passi** con il riepilogo · US11
 
 ## Attività 1 · Registrarsi
 
@@ -29,8 +38,8 @@ Come nuovo utente voglio registrarmi con username, nome e password, così posso 
 - [x] [API] Password di almeno 8 caratteri → altrimenti 422.
 - [x] [API] Nel DB c'è solo l'hash argon2 (`password_hash` inizia con `$argon2`), mai la password.
 - [ ] [UI] Pagina con i 3 campi e gli stessi controlli del backend prima dell'invio; l'errore 409 compare sotto lo username; il pulsante è disattivato durante l'invio.
-- [ ] [UI] Dopo la registrazione il frontend fa subito il login con gli stessi dati, salva il token (come nel corso) e va alla home: sono già loggato.
-- [ ] [UI] Link "Hai già un account? Accedi". Se sono già loggato, la pagina mi porta alla home.
+- [ ] [UI] Dopo la registrazione il frontend fa subito il login con gli stessi dati, salva il token (come nel corso) e va alla Nuova cucinata: sono già loggato.
+- [ ] [UI] Link "Hai già un account? Accedi". Se sono già loggato, la pagina mi porta alla Nuova cucinata.
 
 ## Attività 2 · Accedere
 
@@ -76,7 +85,7 @@ Come chi cucina voglio sapere a che ora devo iniziare, così mi organizzo la gio
 - [ ] [API] Il piano salvato non cambia: `GET /cucinata` restituisce lo stesso piano, riletto con `Piano.model_validate`.
 - [x] [API] Nei test si usano `piano_finto`, `piano_impossibile` e `tempo_scaduto` con `app.dependency_overrides[get_ottimizzatore]`.
 - [ ] [UI] Durante il calcolo (fino a 20 s) vedo un messaggio di attesa e il pulsante è disattivato.
-- [ ] [UI] A calcolo finito vedo l'ora di inizio, l'ora di fine e i minuti di forno.
+- [ ] [UI] A calcolo finito vado alla schermata d'inizio del passo passo (US20): lì vedo l'ora di inizio, l'ora di fine e i minuti di forno.
 - [ ] [UI] Se c'è un errore vedo il messaggio e il modulo resta compilato, così correggo.
 - Le regole che il piano rispetta (ordine e attese, mani e passi brevi, utensili, 4 fuochi, forno con 3 teglie, accorpamento) sono **già fatte e testate**: `OTTIMIZZATORE.md` §2, `test_ottimizzatore.py`.
 
@@ -84,12 +93,13 @@ Come chi cucina voglio sapere a che ora devo iniziare, così mi organizzo la gio
 Come chi cucina voglio vedere tutti i passi in ordine prima di iniziare, così ho il quadro della giornata.
 - [ ] [UI] In cima: ora di inizio, ora di fine, minuti di forno, minuti risparmiati accorpando.
 - [ ] [UI] Tutti i passi in ordine con orario, descrizione, ricette e luogo; per i passi accorpati, le istruzioni di ogni ricetta.
-- [ ] [UI] Pulsante "Iniziamo".
+- [ ] [UI] Pulsante "Iniziamo" (lo stesso della schermata d'inizio, US20).
 
 ## Attività 5 · Cucinare passo passo
 
 **US20 · Inizio**
 Come chi cucina voglio premere "Iniziamo" e vedere solo il passo corrente, così non mi perdo.
+- [ ] [UI] Il passo passo si apre con la **schermata d'inizio**, con la stessa struttura dei passi: "Ciao, <nome>", giorno, "Devi iniziare alle <inizio>", fine, minuti di forno, pulsante "Iniziamo". Compare finché la cucinata è `pianificata`.
 - [ ] [API] `POST /cucinata/inizia` → stato `iniziata`, `passo_corrente` = 0. Se è già iniziata, il passo non si azzera.
 - [ ] [UI] Del passo corrente vedo: orario (inizio–fine), descrizione, ricetta o ricette, luogo, utensile, temperatura (se è il forno), durata.
 - [ ] [UI] In un passo accorpato vedo il titolo e le istruzioni di ogni ricetta.
@@ -99,7 +109,7 @@ Come chi cucina voglio premere "Iniziamo" e vedere solo il passo corrente, così
 Come chi cucina voglio spostarmi tra i passi, così rimedio se ho toccato per sbaglio.
 - [ ] [API] `PATCH /cucinata/passo` salva `passo_corrente`. Minore di 0 → 422 (Pydantic); oltre l'ultimo passo → 400. Cucinata non iniziata → 400.
 - [ ] [UI] Al primo passo "Indietro" è disattivato; all'ultimo "Avanti" diventa "Fine".
-- [ ] [API] "Fine" → stato `finita`. [UI] Torno alla home.
+- [ ] [API] "Fine" → stato `finita`. [UI] Torno alla Nuova cucinata.
 
 **US23 · Schermo acceso**
 Come chi cucina voglio che lo schermo non si spenga, così non devo toccarlo con le mani sporche.
@@ -111,15 +121,14 @@ Come chi cucina voglio, se chiudo l'app, ritrovarmi al passo in cui ero.
 - [ ] [API] `passo_corrente` viene salvato a ogni avanti e indietro.
 - [ ] [UI] Riaprendo l'app (anche da un altro dispositivo) e premendo "Riprendi" torno al passo salvato.
 
-## Attività 6 · Ritrovare la cucinata (home)
+## Attività 6 · Ritrovare la cucinata
 
 **US26 · La mia cucinata**
-Come chi cucina voglio trovare in home la mia cucinata e riaprirla, così riprendo da dove ero.
+Come chi cucina voglio ritrovare la mia cucinata e riaprirla, così riprendo da dove ero.
 - [ ] [API] `GET /cucinata` → la mia cucinata (una sola per utente, filtrata sull'utente del token). Se non ne ho → 404. Non esiste una rotta per vedere la cucinata di un altro.
 - [x] [API] `GET /me` → `id`, `username`, `nome`, come nel corso.
-- [ ] [UI] In home vedo "Ciao, <nome>".
-- [ ] [UI] Se ho una cucinata vedo giorno, ora di inizio e stato, e un pulsante: "Vedi il piano" (pianificata), "Riprendi" (iniziata), oppure "Finita".
-- [ ] [UI] C'è sempre "+ Nuova cucinata"; senza cucinate vedo solo quello.
+- [ ] [UI] Niente home: dopo il login sono nella Nuova cucinata. "Ciao, <nome>" compare nella schermata d'inizio del passo passo (US20).
+- [ ] [UI] Nella Nuova cucinata, se ho una cucinata `pianificata` vedo il pulsante "Vedi l'ultima cucinata" (porta alla schermata d'inizio); se è `iniziata`, "Riprendi" (porta al passo salvato). Se è `finita` o non ne ho, nessun pulsante.
 
 ## Ottimizzatore · già fatto, nessun lavoro
 Regole in `OTTIMIZZATORE.md` §2, test in `test_ottimizzatore.py`. **Non modificare l'ottimizzatore per far passare un test del backend.**
