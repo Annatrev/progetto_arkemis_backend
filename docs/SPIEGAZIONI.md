@@ -18,6 +18,7 @@
 12. [L'elenco delle ricette: `GET /ricette`](#12-lelenco-delle-ricette-get-ricette)
 13. [La nuova cucinata: i controlli](#13-la-nuova-cucinata-i-controlli)
 14. [La nuova cucinata: calcolo e salvataggio](#14-la-nuova-cucinata-calcolo-e-salvataggio)
+15. [La nuova cucinata: gli errori del calcolo](#15-la-nuova-cucinata-gli-errori-del-calcolo)
 
 Glossario veloce in fondo.
 
@@ -575,6 +576,63 @@ class Cucinata(BaseModel):
 
 **Provare su `/docs` o Postman** (con il token): `POST /cucinata` con un giorno futuro → 201 con il piano. Qui gira l'ottimizzatore **vero**: può metterci qualche secondo. Con Polenta alle 20 e Arrosto in padella entro le 20 si inizia alle 17:07.
 
+## 15. La nuova cucinata: gli errori del calcolo
+
+È il passo 6 della roadmap (US10 e l'ultimo criterio di US06). L'ottimizzatore non sempre trova un piano. Quando non ci riesce, **solleva un errore** (`raise`) invece di restituire un `Piano`. Gli errori sono definiti in `contratto.py`:
+
+- **`PianoImpossibile`**: CP-SAT ha **dimostrato** che con questi orari un piano non esiste. Messaggio: "Con questi orari le ricette non ci stanno: sposta un orario o togli una ricetta."
+- **`TempoScaduto`**: CP-SAT non ha trovato un piano entro il limite di tempo, ma **non è detto** che non esista. Messaggio: "Il calcolo ha richiesto troppo tempo: riprova o togli una ricetta."
+
+Ognuno ha il suo `messaggio`, già scritto per chi usa l'app.
+
+### Il codice
+
+```python
+    try:
+        piano = ottimizzatore(prepara_problema(dati, db))
+    except PianoImpossibile as errore:
+        raise HTTPException(status_code=400, detail=errore.messaggio)
+    except TempoScaduto as errore:
+        raise HTTPException(status_code=503, detail=errore.messaggio)
+```
+
+- **`try` / `except`**: lo stesso schema della registrazione (`IntegrityError` → 409). "Prova a calcolare; se arriva questo errore, fai quest'altro".
+- **`as errore`**: dà un nome all'errore arrivato, così possiamo leggere il suo `messaggio` (giorno 4, `ERRORI.md`: `except ValueError as errore`).
+- **Due `except`**, uno per tipo: Python guarda il primo, se non è quello prova il secondo.
+- **`raise HTTPException(...)`**: trasforma l'errore Python in una risposta HTTP. Senza, l'errore arriverebbe fino a FastAPI e la risposta sarebbe un 500 "Internal Server Error", senza messaggio utile.
+- **`detail=errore.messaggio`**: il frontend mostra il messaggio dell'ottimizzatore così com'è.
+
+### Perché 400 e 503
+
+- **400**: i dati erano giusti per Pydantic, ma la regola (le ricette devono starci negli orari) non li accetta. È la stessa idea del 400 per «desideri» in Agrabah.
+- **503** ("Service Unavailable"): non è colpa dei dati, il servizio in questo momento non ce l'ha fatta; riprovando o togliendo una ricetta può andare. Nel corso non c'è un caso simile: è da confermare col docente (`DECISIONI.md`).
+- I due codici sono diversi apposta: il frontend può dire "cambia gli orari" in un caso e "riprova" nell'altro.
+
+### La cucinata vecchia resta com'era
+
+Non serve codice in più: lo abbiamo già preparato al passo 5.
+
+- Il calcolo sta **prima** di ogni modifica al database: se fallisce, il `raise` ferma la rotta e le righe di `db.delete` e `db.add` non partono nemmeno.
+- E anche se qualcosa fallisse dopo, senza il `commit` finale non si salva niente: alla fine della richiesta `get_db` chiude la sessione e le modifiche non salvate spariscono.
+
+### I test
+
+```python
+def la_cucinata_di_anna():
+    anna_id = sql("SELECT id FROM utenti WHERE username = 'anna'")[0]["id"]
+    cucinata = sql("SELECT id, giorno, piano FROM cucinate WHERE utente_id = %s", (anna_id,))
+    ricette = sql("SELECT ricetta_id FROM cucinate_ricette ORDER BY ricetta_id")
+    return anna_id, cucinata, ricette
+```
+
+Un aiutante che fotografa la cucinata di Anna (quella di esempio): la riga in `cucinate` e le sue ricette. Ogni test la fotografa **prima** e **dopo** la richiesta e controlla che le due foto siano uguali.
+
+- **`test_cucinata_piano_impossibile`**: l'ottimizzatore è `piano_impossibile` (da `finto.py`, solleva subito l'errore) → 400 con il messaggio di `PianoImpossibile`; la cucinata di Anna non è cambiata.
+- **`test_cucinata_tempo_scaduto`**: l'ottimizzatore è `tempo_scaduto` → 503 con il suo messaggio; la cucinata di Anna non è cambiata.
+- `PianoImpossibile.messaggio` nel test: leggiamo il messaggio dalla classe, così se un giorno cambia il testo nel contratto il test resta giusto.
+
+**Provare a mano** (ottimizzatore vero): una ricetta lunga con un orario troppo presto, per esempio l'Arrosto di vitello al forno (id 10) "alle" `00:15` di domani → 400 con il messaggio. Il 503 a mano è difficile da ottenere: per quello c'è il test.
+
 ---
 
 ## Glossario
@@ -582,7 +640,7 @@ class Cucinata(BaseModel):
 - **Hash / impronta**: il risultato a senso unico di una password; si salva al posto della password.
 - **Sale**: pezzo casuale scritto dentro l'impronta; rende diverse le impronte della stessa password.
 - **Stampo**: classe Pydantic che dice la forma dei dati di una rotta.
-- **422 / 409 / 401 / 404 / 400**: dati rifiutati da Pydantic / doppione nel DB / senza token o credenziali sbagliate / non esiste / dati validi ma la regola non li accetta.
+- **422 / 409 / 401 / 404 / 400** (vedi anche 500 / 503): dati rifiutati da Pydantic / doppione nel DB / senza token o credenziali sbagliate / non esiste / dati validi ma la regola non li accetta.
 - **`commit` / `rollback` / `flush` / `refresh`**: salva per sempre / annulla / manda al DB senza salvare per sempre (per avere l'id) / rilegge dal DB.
 - **Fixture**: funzione che pytest esegue prima dei test (la nostra rifà il database).
 - **Token / JWT**: biglietto firmato con `sub` (chi sei) ed `exp` (scadenza); si manda nell'header `Authorization: Bearer <token>`.
@@ -601,4 +659,6 @@ class Cucinata(BaseModel):
 - **`lambda`**: una funzione di una riga, senza nome.
 - **Spia**: nei test, una funzione finta che si segna con cosa è stata chiamata.
 - **Transazione**: più modifiche che diventano vere tutte insieme con un solo `commit`, o nessuna.
+- **`raise` / `except ... as errore`**: sollevare un errore / prenderlo e dargli un nome per leggerlo.
+- **500 / 503**: errore non gestito nel server (da evitare) / servizio che al momento non ce la fa, riprovare.
 - **UTC**: l'ora "universale", senza ora legale; si usa per le scadenze.

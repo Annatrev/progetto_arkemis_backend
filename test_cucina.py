@@ -17,8 +17,8 @@ from sqlalchemy.orm import Session
 from carica_ricette import carica_ricette
 from database import engine
 from main import app, get_ottimizzatore
-from ottimizzatore.contratto import Piano
-from ottimizzatore.finto import piano_finto
+from ottimizzatore.contratto import Piano, PianoImpossibile, TempoScaduto
+from ottimizzatore.finto import piano_finto, piano_impossibile, tempo_scaduto
 
 client = TestClient(app)
 SCHEMA = (Path(__file__).parent / "db" / "schema.sql").read_text()
@@ -375,3 +375,31 @@ def test_cucinata_oggi_si_inizia_da_adesso():
     client.post("/cucinata", json=oggi, headers=con_token(utente_nel_database()))
     differenza = datetime.now() - datetime.combine(date.today(), problemi[0].inizio_minimo)
     assert timedelta(0) <= differenza < timedelta(minutes=1), "La cucinata è oggi: non si può iniziare prima di adesso"
+
+
+# ------------------------------------------------------------ US10 · gli errori del calcolo
+def la_cucinata_di_anna():
+    anna_id = sql("SELECT id FROM utenti WHERE username = 'anna'")[0]["id"]
+    cucinata = sql("SELECT id, giorno, piano FROM cucinate WHERE utente_id = %s", (anna_id,))
+    ricette = sql("SELECT ricetta_id FROM cucinate_ricette ORDER BY ricetta_id")
+    return anna_id, cucinata, ricette
+
+
+def test_cucinata_piano_impossibile():
+    anna_id, prima, ricette_prima = la_cucinata_di_anna()
+    app.dependency_overrides[get_ottimizzatore] = lambda: piano_impossibile
+    risposta = client.post("/cucinata", json=NUOVA, headers=con_token(anna_id))
+    assert risposta.status_code == 400, "Piano impossibile: 400"
+    assert risposta.json()["detail"] == PianoImpossibile.messaggio, "Il messaggio è quello dell'ottimizzatore"
+    _, dopo, ricette_dopo = la_cucinata_di_anna()
+    assert dopo == prima and ricette_dopo == ricette_prima, "Se il calcolo fallisce, la cucinata vecchia resta com'era"
+
+
+def test_cucinata_tempo_scaduto():
+    anna_id, prima, ricette_prima = la_cucinata_di_anna()
+    app.dependency_overrides[get_ottimizzatore] = lambda: tempo_scaduto
+    risposta = client.post("/cucinata", json=NUOVA, headers=con_token(anna_id))
+    assert risposta.status_code == 503, "Tempo scaduto: 503, diverso dal piano impossibile"
+    assert risposta.json()["detail"] == TempoScaduto.messaggio, "Il messaggio è quello dell'ottimizzatore"
+    _, dopo, ricette_dopo = la_cucinata_di_anna()
+    assert dopo == prima and ricette_dopo == ricette_prima, "Se il calcolo fallisce, la cucinata vecchia resta com'era"

@@ -22,8 +22,10 @@ from ottimizzatore.contratto import (
     Ottimizzatore,
     PassaggioIn,
     Piano,
+    PianoImpossibile,
     Problema,
     RicettaIn,
+    TempoScaduto,
 )
 from sicurezza import calcola_hash, crea_token, password_giusta, utente_corrente
 
@@ -164,7 +166,12 @@ def nuova_cucinata(dati: CucinataNuova, utente: UtenteDB = Depends(utente_corren
         if db.get(RicettaDB, scelta.ricetta_id) is None:
             raise HTTPException(status_code=404, detail="Ricetta non trovata")
 
-    piano = ottimizzatore(prepara_problema(dati, db))
+    try:
+        piano = ottimizzatore(prepara_problema(dati, db))
+    except PianoImpossibile as errore:
+        raise HTTPException(status_code=400, detail=errore.messaggio)
+    except TempoScaduto as errore:
+        raise HTTPException(status_code=503, detail=errore.messaggio)
 
     # una sola cucinata per utente
     vecchia = db.scalar(select(CucinataDB).where(CucinataDB.utente_id == utente.id))

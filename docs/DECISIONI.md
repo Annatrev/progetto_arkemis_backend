@@ -106,4 +106,4 @@ Cosa prova: 4 teglie con intervallo comune 185–190 °C ma limite 3, e cotture 
 
 ## Questioni aperte
 - Come assicurarsi di togliere le cose dal fuoco/forno quando sono pronte: proposta del riquadro "In corso" (sopra), da confermare col frontend.
-- Codici HTTP degli errori del calcolo: proposti 400 (piano impossibile) e 503 (tempo scaduto, da confermare: il corso non ha un caso simile).
+- Codici HTTP degli errori del calcolo: fatti 400 (piano impossibile) e 503 (tempo scaduto) il 02/12; il 503 è da confermare col docente (il corso non ha un caso simile).
