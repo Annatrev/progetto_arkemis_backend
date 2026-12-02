@@ -1,120 +1,127 @@
 # USER STORIES — Organizzatore di giornate in cucina
-> v0.1 · 30/11/2026 · Story map: https://claude.ai/artifact/AQhyDvv1Wkgb764dVicWe2
+> v0.2 · 02/12/2026 · Story map: https://claude.ai/artifact/AQhyDvv1Wkgb764dVicWe2
 > Formato: **Come** chi cucina **voglio**… **così**… · I criteri di accettazione sono i test da scrivere prima della rotta.
-> Utente unico nell'MVP: **chi cucina** (con account). Il rif. backlog è il numero in `BACKLOG.md`.
+> **[API]** = test del backend (pytest) · **[UI]** = comportamento del frontend · **⚠** = valore proposto, da confermare.
+> Utente unico nell'MVP: **chi cucina** (con account). Regole dell'ottimizzatore: `OTTIMIZZATORE.md`. Decisioni: `DECISIONI.md`.
+> Rotte e codici HTTP seguono il corso (`giorno-11/agrabah`): **422** = dati rifiutati da Pydantic · **400** = dati validi ma la regola non li accetta · **401** = senza token o credenziali sbagliate · **404** = non esiste · **409** = doppione nel DB.
 
-## Attività 1 · Accedere
+## Attività 1 · Registrarsi
 
-**US01 · Registrazione** 
-Come nuovo utente voglio registrarmi con username, nome e password, così posso salvare le mie cucinate.
-- [ ] Username di almeno 3 caratteri e unico: se esiste già → errore 409 con messaggio chiaro.
-- [ ] La password viene salvata solo come hash argon2.
-- [ ] Dopo la registrazione sono già loggato.
+**US01 · Registrazione**
+Come nuovo utente voglio registrarmi con username, nome e password, così posso salvare la mia cucinata.
+- [ ] [API] `POST /utenti` con dati validi → 201 con `id`, `username`, `nome` (mai la password né l'hash), come `POST /padroni` nel corso.
+- [ ] [API] Username da 3 a 30 caratteri, senza spazi all'inizio e alla fine (vengono tolti) → altrimenti 422.
+- [ ] [API] Username unico senza distinzione tra maiuscole e minuscole: se esiste "anna", anche "Anna" → 409 "Username già in uso". Vale anche per due registrazioni nello stesso momento (`IntegrityError` → 409).
+- [ ] [API] Nome obbligatorio e non vuoto → altrimenti 422.
+- [ ] [API] Password di almeno 8 caratteri → altrimenti 422.
+- [ ] [API] Nel DB c'è solo l'hash argon2 (`password_hash` inizia con `$argon2`), mai la password.
+- [ ] [UI] Pagina con i 3 campi e gli stessi controlli del backend prima dell'invio; l'errore 409 compare sotto lo username; il pulsante è disattivato durante l'invio.
+- [ ] [UI] Dopo la registrazione il frontend fa subito il login con gli stessi dati, salva il token (come nel corso) e va alla home: sono già loggato.
+- [ ] [UI] Link "Hai già un account? Accedi". Se sono già loggato, la pagina mi porta alla home.
 
-**US02 · Login** 
+## Attività 2 · Accedere
+
+**US02 · Login**
 Come utente voglio fare login e restare collegato, così non devo rientrare a metà cucinata.
-- [ ] Credenziali giuste → ricevo un JWT; sbagliate → 401 con lo stesso messaggio per username o password errati.
-- [ ] Il token dura almeno 12 ore (una giornata di cucina).
-- [ ] Senza token valido le rotte di cucinate rispondono 401.
+- [ ] [API] `POST /login` (corpo JSON con `username` e `password`) con credenziali giuste → 200 con `access_token` e `token_type` = `"bearer"`. Lo username non distingue maiuscole e minuscole.
+- [ ] [API] Credenziali sbagliate → 401 "Username o password sbagliati", lo stesso messaggio sia per username sia per password errati.
+- [ ] [API] Il token dura 12 ore (una giornata di cucina).
+- [ ] [API] Senza token valido (mancante, falso o scaduto) tutte le rotte tranne registrazione e login rispondono 401.
+- [ ] [UI] Se una richiesta risponde 401, torno alla pagina di login.
+- [ ] [UI] Link "Non hai un account? Registrati".
 
+## Attività 3 · Preparare la cucinata
 
-## Attività 2 · Preparare la cucinata
-
-**US04 · Elenco ricette** 
+**US04 · Elenco ricette**
 Come chi cucina voglio vedere tutte le ricette disponibili con nome e porzioni, così scelgo cosa fare.
-- [ ] Vedo le 9 ricette del seed, in ordine alfabetico.
+- [ ] [API] `GET /ricette` (richiede login) → tutte le ricette del seed con nome e porzioni, in ordine alfabetico.
+- [ ] [UI] Le ricette sono una lista da cui scegliere, ognuna con nome e porzioni.
 
-<!-- **US05 · Dettaglio ricetta**
-Come chi cucina voglio aprire una ricetta e vederne ingredienti (con quantità) e passi, così capisco cosa comprare e quanto impegno richiede.
-- [ ] Gli ingredienti "q.b." non mostrano una quantità.
-- [ ] I passi sono in ordine, con durata e luogo (banco, fuoco, forno + temperatura). -->
+**US06 · Giorno e ricette**
+Come chi cucina voglio scegliere il giorno e le ricette, così l'app sa cosa pianificare.
+- [ ] [API] Il giorno è obbligatorio e non può essere nel passato (oggi va bene) → altrimenti 422.
+- [ ] [API] Almeno 1 ricetta, senza un massimo. Con 0 ricette → 422 e il calcolo non parte.
+- [ ] [API] La stessa ricetta due volte → 422.
+- [ ] [API] Una ricetta che non esiste → 404.
+- [ ] [UI] Se ho già una cucinata, prima di calcolare mi chiede conferma: "Sostituisce la cucinata del <giorno>" (e avvisa se è già iniziata).
+- [ ] [API] Se il calcolo fallisce, la cucinata vecchia resta com'era.
 
-**US06 · Scelta ricette** 
-Come chi cucina voglio scegliere le ricette della giornata, così l'app sa cosa pianificare.
-- [ ] Posso scegliere da 1 a N ricette; con 0 ricette il calcolo non parte.
-- [ ] La stessa ricetta non si può aggiungere due volte.
+**US07 · Prontezza**
+Come chi cucina voglio dire per ogni ricetta se dev'essere pronta *alle* o *entro le*, così i pasti non slittano.
+- [ ] [API] Ogni ricetta ha "alle" o "entro le" e un orario, obbligatori → altrimenti 422.
+- [ ] [API] Orari a passi di 15 minuti → altrimenti 422. [UI] Il selettore dell'orario va a passi di 15 minuti.
+- [ ] "Alle": la ricetta finisce tra l'orario meno l'attesa dell'ultimo passaggio e l'orario (se l'ultimo passaggio non ha attesa, basta che finisca entro l'orario). "Entro le": finisce in qualunque momento prima dell'orario. *Già fatto e testato nell'ottimizzatore.*
 
-**US07 · Prontezza** 
-Come chi cucina voglio dire per ogni ricetta se dev'essere pronta *alle*, *entro le*, così i pasti non slittano.
-- [ ] Gli orari si scelgono a passi di 15 minuti.
-- [ ] "alle" ed "entro le" hanno orario.
+## Attività 4 · Ottenere il piano
 
-<!-- **US08 · Obiettivo**  --> per il momento l'obiettivo è solo minimizzare il forno, in futuro sarà multiobiettivo
-Come chi cucina voglio scegliere tra "meno forno" (predefinito) e "inizio più tardi", così il piano segue la mia priorità.
-- [ ] Se non scelgo niente vale "meno forno". -->
-
-## Attività 3 · Ottenere il piano
-
-**US10 · Calcolo e ora di inizio** 
+**US10 · Calcolo e ora di inizio**
 Come chi cucina voglio sapere a che ora devo iniziare, così mi organizzo la giornata.
-- [ ] Il piano rispetta: dipendenze tra passaggi, orari "alle"/"entro le", una sola attività esclusiva alla volta, 4 fuochi, numero di utensili.
-- [ ] Il piano viene salvato: riaprendolo non cambia.
+- [ ] [API] `POST /cucinata` (rotta scritta con `def`) calcola il piano e salva in una sola transazione cucinata, ricette e piano. La nuova cucinata sostituisce la vecchia.
+- [ ] [API] Il backend passa all'ottimizzatore l'orario minimo di inizio: adesso (fuso `Europe/Rome`) se il giorno è oggi, 00:00 altrimenti.
+- [ ] [API] Piano impossibile (anche perché dovrebbe iniziare prima dell'orario minimo) → 400 con il messaggio dell'ottimizzatore; non si salva niente.
+- [ ] [API] Tempo scaduto → 503 ⚠ (il corso non ha un caso simile) con il suo messaggio, diverso da "impossibile"; non si salva niente.
+- [ ] [API] Il piano salvato non cambia: `GET /cucinata` restituisce lo stesso piano, riletto con `Piano.model_validate`.
+- [ ] [API] Nei test si usano `piano_finto`, `piano_impossibile` e `tempo_scaduto` con `app.dependency_overrides[get_ottimizzatore]`.
+- [ ] [UI] Durante il calcolo (fino a 20 s) vedo un messaggio di attesa e il pulsante è disattivato.
+- [ ] [UI] A calcolo finito vedo l'ora di inizio, l'ora di fine e i minuti di forno.
+- [ ] [UI] Se c'è un errore vedo il messaggio e il modulo resta compilato, così correggo.
+- Le regole che il piano rispetta (ordine e attese, mani e passi brevi, utensili, 4 fuochi, forno con 3 teglie, accorpamento) sono **già fatte e testate**: `OTTIMIZZATORE.md` §2, `test_ottimizzatore.py`.
 
-**US11 · Riepilogo** --> questo vediamo nel caso saltiamo il riepilogo perché è più importante avere passo passo che il riepilogo
-Come chi cucina voglio vedere tutte le attività in ordine con orario, ricetta e luogo, così ho il quadro della giornata.
+**US11 · Riepilogo** *(l'ultima dell'MVP: se manca tempo si taglia)*
+Come chi cucina voglio vedere tutti i passi in ordine prima di iniziare, così ho il quadro della giornata.
+- [ ] [UI] In cima: ora di inizio, ora di fine, minuti di forno, minuti risparmiati accorpando.
+- [ ] [UI] Tutti i passi in ordine con orario, descrizione, ricette e luogo; per i passi accorpati, le istruzioni di ogni ricetta.
+- [ ] [UI] Pulsante "Iniziamo".
 
-<!-- **US12 · Piano impossibile** piano impossibile non lo consideriamo, se l'ora di inizio andrebbe a cadere fuori dalla giornata o prima di .now() viene fuori un errore e l'utente riorganizza la cucinata
-Come chi cucina voglio sapere quale ricetta rende impossibile un orario, così so cosa togliere o spostare.
-- [ ] Il messaggio nomina almeno una ricetta che non riesce a essere pronta in tempo.
-- [ ] Nessun piano parziale viene salvato. -->
+## Attività 5 · Cucinare passo passo
 
-<!-- **US13 · Togli e ricalcola** --> non serve, se non funziona dall'errore me la fa ridefinire. se poi voglio modificarla togliendo ricette vediamo se fare modifica oppure se deve creare una nuova cucinata (forse più facile la 2)
-Come chi cucina voglio togliere una ricetta e ricalcolare, così rientro nei tempi.
-- [ ] Si può fare solo prima di iniziare la cucinata. -->
+**US20 · Inizio**
+Come chi cucina voglio premere "Iniziamo" e vedere solo il passo corrente, così non mi perdo.
+- [ ] [API] `POST /cucinata/inizia` → stato `iniziata`, `passo_corrente` = 0. Se è già iniziata, il passo non si azzera.
+- [ ] [UI] Del passo corrente vedo: orario (inizio–fine), descrizione, ricetta o ricette, luogo, utensile, temperatura (se è il forno), durata.
+- [ ] [UI] In un passo accorpato vedo il titolo e le istruzioni di ogni ricetta.
+- [ ] [UI] Vedo il passo successivo con il suo orario (es. "Prossimo: 19:40 · Sforna l'arrosto"). È così che mi ricordo di sfornare: non ci sono popup.
 
-### MVP B · ottimizzatore completo (backlog 8–11)
+**US21 · Avanti e indietro**
+Come chi cucina voglio spostarmi tra i passi, così rimedio se ho toccato per sbaglio.
+- [ ] [API] `PATCH /cucinata/passo` salva `passo_corrente`. Minore di 0 → 422 (Pydantic); oltre l'ultimo passo → 400. Cucinata non iniziata → 400.
+- [ ] [UI] Al primo passo "Indietro" è disattivato; all'ultimo "Avanti" diventa "Fine".
+- [ ] [API] "Fine" → stato `finita`. [UI] Torno alla home.
 
-**US14 · Forno condiviso**
-Come chi cucina voglio che le teglie alla stessa temperatura cuociano insieme o una dopo l'altra, così accendo il forno meno volte.
-- [ ] Una temperatura alla volta; preriscaldamento di 15 min inserito a ogni accensione o cambio di temperatura verso l'alto, non lo considero solo se è già acceso.
-- [ ] Mai più ripiani occupati di quelli disponibili.
-- [ ] Con "meno forno", i minuti di forno acceso non superano mai quelli di "inizio più tardi" sulle stesse ricette.
+**US23 · Schermo acceso**
+Come chi cucina voglio che lo schermo non si spenga, così non devo toccarlo con le mani sporche.
+- [ ] [UI] Durante il passo passo uso la Wake Lock API; la richiedo di nuovo quando torno sulla scheda (`visibilitychange`).
+- [ ] [UI] Se il browser non la supporta, compare un avviso.
 
-**US15 · Lavaggio pentole** --> dopo MVP
-Come chi cucina voglio che il piano mi dica di lavare una pentola prima di riusarla per un'altra ricetta, così non me ne accorgo all'ultimo.
-- [ ] Il passo "lava la pentola" dura `minuti_lavaggio` e c'è solo se utensile_pulito è a true.
+**US25 · Ripresa**
+Come chi cucina voglio, se chiudo l'app, ritrovarmi al passo in cui ero.
+- [ ] [API] `passo_corrente` viene salvato a ogni avanti e indietro.
+- [ ] [UI] Riaprendo l'app (anche da un altro dispositivo) e premendo "Riprendi" torno al passo salvato.
 
-**US16 · Attività interrompibili**
-Come chi cucina voglio che durante un passo interrompibile il piano possa inserire un passo breve (≤ 3 min), così non perdo tempo.
-- [ ] Mai inserito durante un passo esclusivo.
+## Attività 6 · Ritrovare la cucinata (home)
 
-**US17 · Preparazioni accorpate**
-Come chi cucina voglio fare una volta sola la stessa preparazione (es. taglia la zucca) che serve a più ricette.
-- [ ] Si accorpano solo passaggi con stesso ingrediente e stessa azione.
-- [ ] Non si accorpano se il risultato dovrebbe aspettare più di `attesa_max_min`.
+**US26 · La mia cucinata**
+Come chi cucina voglio trovare in home la mia cucinata e riaprirla, così riprendo da dove ero.
+- [ ] [API] `GET /cucinata` → la mia cucinata (una sola per utente, filtrata sull'utente del token). Se non ne ho → 404. Non esiste una rotta per vedere la cucinata di un altro.
+- [ ] [API] `GET /me` → `id`, `username`, `nome`, come nel corso.
+- [ ] [UI] In home vedo "Ciao, <nome>".
+- [ ] [UI] Se ho una cucinata vedo giorno, ora di inizio e stato, e un pulsante: "Vedi il piano" (pianificata), "Riprendi" (iniziata), oppure "Finita".
+- [ ] [UI] C'è sempre "+ Nuova cucinata"; senza cucinate vedo solo quello.
 
-## Attività 4 · Cucinare passo passo
-
-**US20 · Inizio** — Come chi cucina voglio premere "Iniziamo" e vedere solo il passo corrente, così non mi perdo.
-- [ ] Vedo descrizione, ricetta, luogo e durata del passo.
-
-**US21 · Avanti e indietro** — voglio spostarmi tra i passi, così rimedio se ho toccato per sbaglio.
-- [ ] Al primo passo "indietro" è disattivato; all'ultimo "avanti" diventa "Fine".
-
-<!-- **US22 · Riepilogo dal passo** (questa possiamo metterla per più avanti)
-— voglio aprire il riepilogo e tornare al passo dov'ero. -->
-
-**US23 · Schermo acceso** — voglio che lo schermo non si spenga, così non devo toccarlo con le mani sporche.
-- [ ] Usa la Wake Lock API; se il browser non la supporta, compare un avviso.
-
-<!-- **US24 · Promemoria** --> valutiamo se escluderlo da questa fase, lo mettiamo alla fine dell'MVP
-— voglio un pop-up "ricordati di…" quando un passo passivo finisce (sforna, spegni), così non brucio niente.
-- [ ] Appare all'orario previsto anche se sono su un altro passo. -->
-
-**US25 · Ripresa** — voglio, se chiudo l'app, ritrovarmi al passo in cui ero.
-- [ ] `passo_corrente` viene salvato a ogni avanti/indietro.
-
-## Attività 5 · Ritrovare la cucinata
-
-**US26 · Ultima cucinata**
-Come chi cucina voglio trovare in home la mia ultima cucinata e riaprirla, così riprendo da dove ero.
-- [ ] È la cucinata più recente dell'utente; un altro utente non la vede mai (403/404).
-- [ ] Senza cucinate vedo solo "+ Nuova cucinata".
+## Ottimizzatore · già fatto, nessun lavoro
+Regole in `OTTIMIZZATORE.md` §2, test in `test_ottimizzatore.py`. **Non modificare l'ottimizzatore per far passare un test del backend.**
+- **US14 · Forno condiviso**: sessioni a temperatura fissa, al massimo 3 teglie, 15 min di riscaldamento da spento e 5 per cambiare temperatura.
+- **US16 · Passi brevi**: passi di 3 min o meno dentro un interrompibile di un'altra ricetta; al fornello a 15 min di distanza, al banco l'interrompibile si allunga.
+- **US17 · Preparazioni accorpate**: stessa azione e stesso ingrediente, al banco; durata 90/85/80% con 2/3/4 ricette; valgono le attese di ogni ricetta.
 
 ## Se avanza tempo
-- **US09 · Porzioni per ricetta** *(da decidere)*: imposto le porzioni di ogni ricetta e vedo le quantità scalate. Le durate restano fisse.
+- **US09 · Porzioni per ricetta** *(da decidere)*: imposto le porzioni e vedo le quantità scalate. Le durate restano fisse.
+- **US13 · Nuova cucinata precompilata**: il modulo della nuova cucinata si apre con le ricette e gli orari di quella di prima.
 - **US18 · Ritmo**: un cursore per lasciare più o meno margine tra le azioni.
-- **US19 · Risparmio**: nel riepilogo vedo i minuti di forno risparmiati rispetto a fare le ricette una alla volta.
+- **US19 · Risparmio**: nel riepilogo vedo i minuti di forno risparmiati rispetto a fare le ricette una alla volta (richiede US11).
+- **US22 · Riepilogo dal passo**: apro il riepilogo e torno al passo dov'ero.
+- **US27 · Riquadro "In corso"**: nel passo passo vedo cosa sta andando da solo ("Patate in forno fino alle 20:28") e cosa devo riprendere ("Torna a mescolare la polenta").
 
-## Fase 2 (fuori scope)
-Ricette mie · utensili personali · disponibilità e pause · aiutante · pesi personalizzati · ricalcolo in corsa · notifiche a telefono bloccato · cronologia.
+## Fuori dall'MVP
+- **US03 · Logout**, **US05 · Dettaglio ricetta**, **US08 · Obiettivo a scelta** (per ora l'obiettivo è fisso), **US12 · Quale ricetta rende impossibile il piano** (per ora basta l'errore di US10), **US15 · Lavaggio pentole**, **US24 · Popup "ricordati di…"** (sostituito dal "Prossimo" di US20).
+- Fase 2: ricette mie · utensili personali · disponibilità e pause · aiutante · pesi personalizzati · ricalcolo in corsa · notifiche a telefono bloccato · cronologia.
