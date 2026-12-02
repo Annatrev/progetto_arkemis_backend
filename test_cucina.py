@@ -1,10 +1,12 @@
 import os
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 # i test usano cucina_test e una chiave finta, cosi' non toccano i miei dati
 os.environ["CUCINA_DB"] = "cucina_test"
 os.environ["SECRET_KEY"] = "chiave-solo-per-i-test"
 
+import jwt
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
@@ -64,7 +66,7 @@ def test_ordine_senza_buchi():
     righe = sql("""SELECT ricetta_id, count(*) AS n, min(ordine) AS primo, max(ordine) AS ultimo
                    FROM passaggi GROUP BY ricetta_id""")
     for r in righe:
-        assert r["primo"] == 1 and r["ultimo"] == r["n"], f"buco nell'ordine della ricetta {r['ricetta_id']}"
+        assert r["primo"] == 1 and r["ultimo"] == r["n"], f"Buco nell'ordine della ricetta {r['ricetta_id']}"
 
 
 def test_attesa_vuota_solo_sull_ultimo_passaggio():
@@ -101,3 +103,122 @@ def test_cucinata_di_esempio():
     # il piano salvato ha la forma che si aspetta l'ottimizzatore
     piano = Piano.model_validate(cucinate[0]["piano"])
     assert piano.inizio == "16:37"
+
+
+# --- US01 · registrazione ---
+
+MARCO = {"username": "marco", "nome": "Marco", "password": "polenta-e-funghi"}
+
+
+def test_registrazione():
+    risposta = client.post("/utenti", json=MARCO)
+    assert risposta.status_code == 201, "Manca la rotta POST /utenti, o il 201 nel decoratore"
+    assert risposta.json() == {"id": 2, "username": "marco", "nome": "Marco"}, \
+        "La risposta è un Utente: id, username, nome. Mai la password, mai l'impronta"
+
+
+def test_registrazione_nel_db_c_e_solo_l_impronta():
+    client.post("/utenti", json=MARCO)
+    righe = sql("SELECT * FROM utenti WHERE username = 'marco'")
+    assert len(righe) == 1, "Marco non è nel database: c'è il db.commit()?"
+    assert righe[0]["password_hash"] != "polenta-e-funghi", "Nel database c'è la password in chiaro: usate calcola_hash"
+    assert righe[0]["password_hash"].startswith("$argon2"), "password_hash deve essere calcola_hash(dati.password)"
+
+
+def test_registrazione_username_gia_in_uso():
+    # anna c'è già: lo username non distingue maiuscole e minuscole
+    for username in ["anna", "Anna", "ANNA"]:
+        risposta = client.post("/utenti", json={**MARCO, "username": username})
+        assert risposta.status_code == 409, "Username doppio: il database dice di no (IntegrityError). Rollback, poi 409"
+        assert risposta.json()["detail"] == "Username già in uso"
+
+
+def test_registrazione_dati_sbagliati():
+    assert client.post("/utenti", json={**MARCO, "username": "al"}).status_code == 422, \
+        "Lo username ha da 3 a 30 caratteri: Field(min_length=3, max_length=30)"
+    assert client.post("/utenti", json={**MARCO, "username": "a" * 31}).status_code == 422, \
+        "Lo username ha da 3 a 30 caratteri: Field(min_length=3, max_length=30)"
+    assert client.post("/utenti", json={**MARCO, "password": "1234567"}).status_code == 422, \
+        "La password ha almeno 8 caratteri: Field(min_length=8)"
+    assert client.post("/utenti", json={**MARCO, "nome": ""}).status_code == 422, "Il nome non può essere vuoto"
+
+
+# --- US02 · login ---
+
+def utente_nel_database(username="marco", nome="Marco", password="polenta-e-funghi") -> int:
+    # mette un utente nel database (con l'impronta, come la registrazione) e restituisce il suo id
+    from sicurezza import calcola_hash
+    righe = sql("INSERT INTO utenti (username, nome, password_hash) VALUES (%s, %s, %s) RETURNING id",
+                (username, nome, calcola_hash(password)))
+    return righe[0]["id"]
+
+
+def con_token(utente_id: int) -> dict:
+    from sicurezza import crea_token
+    return {"Authorization": f"Bearer {crea_token(utente_id)}"}
+
+
+def test_login_giusto():
+    marco_id = utente_nel_database()
+    risposta = client.post("/login", json={"username": "marco", "password": "polenta-e-funghi"})
+    assert risposta.status_code == 200, "Manca la rotta POST /login?"
+    token = risposta.json()
+    assert token["token_type"] == "bearer"
+    dentro = jwt.decode(token["access_token"], "chiave-solo-per-i-test", algorithms=["HS256"])
+    assert dentro["sub"] == str(marco_id), 'Nel token, "sub" è l\'id dell\'utente, scritto come testo'
+    assert "exp" in dentro, 'Nel token manca "exp", la scadenza'
+
+
+def test_login_token_dura_12_ore():
+    utente_nel_database()
+    token = client.post("/login", json={"username": "marco", "password": "polenta-e-funghi"}).json()
+    dentro = jwt.decode(token["access_token"], "chiave-solo-per-i-test", algorithms=["HS256"])
+    durata = datetime.fromtimestamp(dentro["exp"], timezone.utc) - datetime.now(timezone.utc)
+    assert timedelta(hours=11, minutes=59) < durata <= timedelta(hours=12), "Il token dura 12 ore"
+
+
+def test_login_con_le_maiuscole():
+    utente_nel_database()
+    risposta = client.post("/login", json={"username": "Marco", "password": "polenta-e-funghi"})
+    assert risposta.status_code == 200, "Lo username non distingue maiuscole e minuscole"
+
+
+def test_login_password_sbagliata():
+    utente_nel_database()
+    risposta = client.post("/login", json={"username": "marco", "password": "pasta-e-fagioli"})
+    assert risposta.status_code == 401
+    assert risposta.json()["detail"] == "Username o password sbagliati"
+
+
+def test_login_username_che_non_esiste():
+    risposta = client.post("/login", json={"username": "luigi", "password": "polenta-e-funghi"})
+    assert risposta.status_code == 401, "Nessun utente con quello username: stesso 401 della password sbagliata"
+    assert risposta.json()["detail"] == "Username o password sbagliati"
+
+
+def test_chi_sono():
+    marco_id = utente_nel_database()
+    risposta = client.get("/me", headers=con_token(marco_id))
+    assert risposta.status_code == 200, "Manca la rotta GET /me"
+    assert risposta.json() == {"id": marco_id, "username": "marco", "nome": "Marco"}
+
+
+def test_senza_token():
+    risposta = client.get("/me")
+    assert risposta.status_code == 401, "Senza token: 401. Nel def manca Depends(utente_corrente)?"
+    assert risposta.json()["detail"] == "Manca il token"
+
+
+def test_token_falso():
+    risposta = client.get("/me", headers={"Authorization": "Bearer token-disegnato-a-mano"})
+    assert risposta.status_code == 401
+    assert risposta.json()["detail"] == "Token non valido"
+
+
+def test_token_scaduto():
+    marco_id = utente_nel_database()
+    ieri = datetime.now(timezone.utc) - timedelta(days=1)
+    scaduto = jwt.encode({"sub": str(marco_id), "exp": ieri}, "chiave-solo-per-i-test", algorithm="HS256")
+    risposta = client.get("/me", headers={"Authorization": f"Bearer {scaduto}"})
+    assert risposta.status_code == 401, "Il token scaduto non vale: jwt.decode guarda exp"
+    assert risposta.json()["detail"] == "Token non valido"

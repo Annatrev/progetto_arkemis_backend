@@ -9,6 +9,7 @@
 - Compiti piccoli. Un commit prima di ogni compito.
 - **Test prima della rotta** (sviluppo a fette verticali). I criteri di accettazione delle user stories (`docs/USER_STORIES.md`) sono i test.
 - **Non inventare dati**: se manca un'informazione (tempi, quantità, regole), chiedi.
+- Ogni spiegazione del codice che vediamo insieme va anche in `docs/SPIEGAZIONI.md`, in un capitolo (con indice e glossario aggiornati).
 - Sii critico: se una richiesta ha un punto debole, dillo prima di eseguirla.
 - Quando prendiamo una decisione nuova, aggiorna `docs/DECISIONI.md` (e `docs/DATABASE.md` se riguarda i dati, `docs/OTTIMIZZATORE.md` se riguarda l'ottimizzatore).
 

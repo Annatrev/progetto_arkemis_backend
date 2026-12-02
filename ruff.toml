@@ -1,0 +1,3 @@
+# Depends(...) nei parametri delle rotte e' il modo di FastAPI
+[lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends"]

@@ -1,6 +1,6 @@
 # DECISIONI E STATO DEL PROGETTO
 > Da leggere per primo in ogni chat nuova del progetto. Aggiornato 01/12/2026.
-> Dettagli: `OTTIMIZZATORE.md` (regole e contratto dell'ottimizzatore), `DATABASE.md` (schema), `PRESENTAZIONE.md` (traccia per la demo, da tenere aggiornata), `schema.sql`, `USER_STORIES.md`, `RICETTE_REVISIONE.md`, `ricette.json`.
+> Dettagli: `OTTIMIZZATORE.md` (regole e contratto dell'ottimizzatore), `DATABASE.md` (schema), `PRESENTAZIONE.md` (traccia per la demo, da tenere aggiornata), `SPIEGAZIONI.md` (il codice spiegato passo passo, per capitoli), `schema.sql`, `USER_STORIES.md`, `RICETTE_REVISIONE.md`, `ricette.json`.
 
 ## Riferimento
 Per ogni scelta di progetto il riferimento è il repository del corso: https://github.com/davelista/corso-coding-arkemis (struttura, convenzioni SQL, backend `main.py` / `database.py` / `modelli.py` / `sicurezza.py` / `test_*.py`, frontend Next.js + Tailwind + shadcn, ESLint/Prettier, Ruff, GitHub Actions).
@@ -56,7 +56,7 @@ Backend (codice nella cartella principale):
 <repo-backend>/
   CLAUDE.md
   db/        schema.sql · ricette.json · cucinata_esempio.sql
-  docs/      DECISIONI.md · DATABASE.md · OTTIMIZZATORE.md · PRESENTAZIONE.md · USER_STORIES.md · FEEDBACK_USER_STORIES.md · RICETTE_REVISIONE.md
+  docs/      DECISIONI.md · DATABASE.md · OTTIMIZZATORE.md · PRESENTAZIONE.md · SPIEGAZIONI.md · USER_STORIES.md · FEEDBACK_USER_STORIES.md · RICETTE_REVISIONE.md
   main.py · database.py · modelli.py · sicurezza.py · carica_ricette.py · ottimizzatore/ · test_*.py
   requirements.txt · .env.example · .gitignore · .github/workflows/controlli.yml (cartella: .)
 ```

@@ -10,7 +10,7 @@
 **US01 · Registrazione**
 Come nuovo utente voglio registrarmi con username, nome e password, così posso salvare la mia cucinata.
 - [ ] [API] `POST /utenti` con dati validi → 201 con `id`, `username`, `nome` (mai la password né l'hash), come `POST /padroni` nel corso.
-- [ ] [API] Username da 3 a 30 caratteri, senza spazi all'inizio e alla fine (vengono tolti) → altrimenti 422.
+- [ ] [API] Username da 3 a 30 caratteri → altrimenti 422.
 - [ ] [API] Username unico senza distinzione tra maiuscole e minuscole: se esiste "anna", anche "Anna" → 409 "Username già in uso". Vale anche per due registrazioni nello stesso momento (`IntegrityError` → 409).
 - [ ] [API] Nome obbligatorio e non vuoto → altrimenti 422.
 - [ ] [API] Password di almeno 8 caratteri → altrimenti 422.
