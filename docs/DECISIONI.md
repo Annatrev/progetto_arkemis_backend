@@ -1,6 +1,6 @@
 # DECISIONI E STATO DEL PROGETTO
 > Da leggere per primo in ogni chat nuova del progetto. Aggiornato 01/12/2026.
-> Dettagli: `OTTIMIZZATORE.md` (regole dell'ottimizzatore), `DATABASE.md` (schema), `schema.sql`, `USER_STORIES.md`, `RICETTE_REVISIONE.md`, `ricette.json`.
+> Dettagli: `OTTIMIZZATORE.md` (regole e contratto dell'ottimizzatore), `DATABASE.md` (schema), `PRESENTAZIONE.md` (traccia per la demo, da tenere aggiornata), `schema.sql`, `USER_STORIES.md`, `RICETTE_REVISIONE.md`, `ricette.json`.
 
 ## Riferimento
 Per ogni scelta di progetto il riferimento è il repository del corso: https://github.com/davelista/corso-coding-arkemis (struttura, convenzioni SQL, backend `main.py` / `database.py` / `modelli.py` / `sicurezza.py` / `test_*.py`, frontend Next.js + Tailwind + shadcn, ESLint/Prettier, Ruff, GitHub Actions).
@@ -26,7 +26,13 @@ Per ogni scelta di progetto il riferimento è il repository del corso: https://g
 - Passi brevi (≤ 3 min) dentro un interrompibile di un'altra ricetta: al fornello almeno 15 min tra uno e l'altro; al banco senza limite, ma l'interrompibile si allunga.
 - Forno: preriscaldamento 15 min da spento, 5 min per cambiare temperatura; massimo 3 teglie insieme; può restare acceso vuoto.
 - Fuori dall'MVP: lavaggio utensili, porzioni modificabili (si decide a fine MVP), passi in parallelo dentro una ricetta, Bimby, mixer/fruste, logout (US03), dettaglio ricetta (US05).
-- Tutte le regole dell'ottimizzatore, precise: `OTTIMIZZATORE.md`.
+- Il piano è una lista di **tutti** i passi (anche i passivi, all'ora in cui iniziano), compresi i passi accorpati e quelli del forno (accendi, cambia temperatura, spegni). A pari orario viene prima il passivo. Si salva intero in `cucinate.piano`.
+- Passo accorpato: titolo "azione + ingrediente (n ricette)" e, nei dettagli, le istruzioni di ogni ricetta (i tagli possono essere diversi).
+- Calcolo: limite di 20 s (forse 10 per la demo, dopo averlo misurato); il frontend mostra un messaggio di attesa.
+- Proposta da confermare col frontend: riquadro "In corso" ricavato dagli orari del piano (passivi: "in forno fino alle…"; interrompibili: "torna a mescolare…").
+- Contratto backend–ottimizzatore: `ottimizzatore/contratto.py` (v1). Non ripete i controlli dello schema (una regola, un posto solo); controlla solo ricette doppie e utensili mancanti.
+- Test dell'ottimizzatore: con ricette prese da `ricette.json`; i casi scritti a mano vanno controllati contro le regole dello schema (nota in `ottimizzatore/README.md`).
+- Tutte le regole e il contratto dell'ottimizzatore, con la tabella "chi fa cosa": `OTTIMIZZATORE.md`.
 
 ## Database (schema v0.3, provato su Postgres 16 da Claude AI e su PostgreSQL 18 in locale, solo struttura)
 - 6 entità + 2 ponte: utenti, ricette, ingredienti, ricette_ingredienti, utensili, passaggi, cucinate, cucinate_ricette.
@@ -49,17 +55,17 @@ Backend (codice nella cartella principale):
 <repo-backend>/
   CLAUDE.md
   db/        schema.sql · ricette.json · cucinata_esempio.sql
-  docs/      DECISIONI.md · DATABASE.md · OTTIMIZZATORE.md · USER_STORIES.md · FEEDBACK_USER_STORIES.md · RICETTE_REVISIONE.md
+  docs/      DECISIONI.md · DATABASE.md · OTTIMIZZATORE.md · PRESENTAZIONE.md · USER_STORIES.md · FEEDBACK_USER_STORIES.md · RICETTE_REVISIONE.md
   main.py · database.py · modelli.py · sicurezza.py · seed.py · ottimizzatore/ · test_*.py
   requirements.txt · .env.example · .gitignore · .github/workflows/controlli.yml (cartella: .)
 ```
-`ottimizzatore/` contiene `vincoli_cucina.py` e `parametri.py`; gli altri file si decidono in `OTTIMIZZATORE.md` (sezione 6).
+`ottimizzatore/` contiene `contratto.py`, `vincoli_cucina.py`, `parametri.py`, `calcolo.py`, `modello.py`, `piano.py`, `verifica.py`, `finto.py` + `piano_esempio.json`, `README.md` (mappa in `OTTIMIZZATORE.md`, sezione 6). Test: `test_ottimizzatore.py` nella cartella principale.
 
 Frontend: solo il progetto Next.js, con un suo `CLAUDE.md` che rimanda al repo del backend.
 
 Database `cucina`, test su `cucina_test` (rifatto da schema + seed + cucinata di esempio), nome letto dalla variabile `CUCINA_DB` come `AGRABAH_DB` nel corso.
 
-## Cucinata di esempio (dati di test per ogni fase: DB, ottimizzatore, backend; è anche quella della demo)
+## Cucinata di esempio (dati di test per ogni fase: DB, ottimizzatore, backend, demo)
 File `cucinata_esempio.sql` (richiede schema + seed). Utente `anna`, giorno 06/12/2026:
 
 | Ricetta | Prontezza |
@@ -86,11 +92,15 @@ Cosa prova: 4 teglie con intervallo comune 185–190 °C ma limite 3, e cotture 
 - [ ] L'utente controlla la nuova `RICETTE_REVISIONE.md` (quantità stimate in corsivo, note "Sul fuoco", ricette nuove)
 - [ ] Discutere il feedback sulle user stories
 - [ ] Aggiornare la story map (whiteboard), partendo dalla versione modificata dall'utente, con le attività di codice (rotte API, schermate, test)
-- [ ] Fissare il contratto tra backend e ottimizzatore (input, forma del piano, errori) → `OTTIMIZZATORE.md` sezione 5 (lo fissa l'utente con Claude AI)
-- [ ] Struttura della cartella `ottimizzatore/` e lavoro in parallelo → `OTTIMIZZATORE.md` sezioni 6–7
+- [x] Contratto tra backend e ottimizzatore (input, piano, errori, limite di tempo) → `OTTIMIZZATORE.md` sezione 5; codici HTTP con le API
+- [x] `PRESENTAZIONE.md` avviata (descrizione, DB, flusso dell'ottimizzatore, chi fa cosa, regole, demo)
+- [x] Bozza di `ottimizzatore/contratto.py` e `ottimizzatore/README.md`, rivista con l'utente
+- [x] Struttura della cartella `ottimizzatore/` e lavoro in parallelo → `OTTIMIZZATORE.md` sezioni 6–7 (proposta applicata nel codice, da confermare)
+- [x] Ottimizzatore scritto e testato (01/12): 50 test, demo 155 min di forno, inizio 16:37, ottimo dimostrato; `cucinata_esempio.sql` con il piano vero
+- [ ] Da confermare: impegno di "Spegni il forno" (ora `esclusivo`)
 - [ ] Creare i DB `cucina` e `cucina_test`; riprovare su PostgreSQL 18 con seed e cucinata di esempio quando c'è `seed.py`
-- [ ] Backend + API e ottimizzatore (OR-Tools CP-SAT) in parallelo, su branch separati (`configurazione-backend`, `ottimizzatore`); `seed.py`
+- [ ] Backend + API (con `piano_finto` nei test), `seed.py`
 
 ## Questioni aperte
-- Come assicurarsi di togliere le cose dal fuoco/forno quando sono pronte.
-- Forma del piano (JSON) e cosa salva di ogni passo: testi completi, così il piano non dipende dal seed.
+- Come assicurarsi di togliere le cose dal fuoco/forno quando sono pronte: proposta del riquadro "In corso" (sopra), da confermare col frontend.
+- Codici HTTP degli errori del calcolo (piano impossibile, tempo scaduto): con le API.

@@ -1,7 +1,7 @@
 # CLAUDE.md · backend dell'organizzatore di giornate in cucina
 
 ## Prima di tutto
-- Leggi `docs/DECISIONI.md` (stato, decisioni, prossimi passi), `docs/DATABASE.md` (schema, promemoria) e, per l'ottimizzatore, `docs/OTTIMIZZATORE.md` (regole, obiettivo, parametri, cosa è ancora da decidere).
+- Leggi `docs/DECISIONI.md` (stato, decisioni, prossimi passi), `docs/DATABASE.md` (schema, promemoria) e, per l'ottimizzatore, `docs/OTTIMIZZATORE.md` (regole, obiettivo, parametri, contratto).
 - Il riferimento per ogni scelta è il repository del corso: https://github.com/davelista/corso-coding-arkemis. Per il backend il modello è `giorno-11/agrabah` (struttura dei file, nomi, test). Se una scelta non è coperta, chiedi.
 
 ## Come lavoriamo
@@ -23,7 +23,7 @@ FastAPI · PostgreSQL · SQLAlchemy 2 (`Mapped`, `mapped_column`) · Pydantic ·
 - `modelli.py`: classi SQLAlchemy con suffisso `DB` (`RicettaDB`, `PassaggioDB`, …). Gli schemi Pydantic senza suffisso.
 - `sicurezza.py`: `calcola_hash`, `password_giusta`, `crea_token`, `utente_corrente`.
 - `seed.py`: legge `db/ricette.json`, lo valida con Pydantic e lo inserisce.
-- `ottimizzatore/`: modulo Python **isolato** (niente DB, niente HTTP, nessun import dal resto del backend), testato da solo. Contiene `vincoli_cucina.py` (fuochi, teglie… fissi) e `parametri.py` (tempi, percentuali, pesi). Gli altri file si decidono in `docs/OTTIMIZZATORE.md` (sezione 6).
+- `ottimizzatore/`: modulo Python **isolato** (niente DB, niente HTTP, nessun import dal resto del backend), testato da solo. Il backend importa solo `contratto.py` (classi `Problema` e `Piano`, errori, firma `Ottimizzatore`), `calcola_piano` (`from ottimizzatore import calcola_piano`) e, nei test, `finto.py` (`piano_finto`, `piano_impossibile`, `tempo_scaduto`). Mappa dei file e esempio d'uso in `ottimizzatore/README.md`; scelte in `docs/OTTIMIZZATORE.md` (sezioni 6–7). L'ottimizzatore è **finito e testato**: non modificarlo per far passare un test del backend; se serve, chiedi.
 - `test_*.py`: lavorano su `cucina_test`, rifatto da schema + seed + cucinata di esempio.
 - `.env` con `SECRET_KEY`: **mai su Git**. Su Git va `.env.example`.
 
@@ -34,15 +34,18 @@ FastAPI · PostgreSQL · SQLAlchemy 2 (`Mapped`, `mapped_column`) · Pydantic ·
 
 ## Promemoria per il backend
 1. `ricette_ingredienti.quantita` è `NUMERIC`: in Pydantic va `Decimal`, non `float`.
-2. `passo_corrente` è l'indice nell'array del piano (da 0): il backend controlla che non superi il numero di passi.
-3. Il piano salvato è una **fotografia**: ogni passo con testo, ricetta, orari. Non solo gli id dei passaggi.
+2. `passo_corrente` è l'indice nella lista `passi` del piano (da 0): il backend controlla che non superi il numero di passi.
+3. Il piano salvato è una **fotografia**: si salva intero con `piano.model_dump()` in `cucinate.piano` e si rilegge con `Piano.model_validate(...)` (forma in `docs/OTTIMIZZATORE.md`, sezione 5).
 4. La cucinata si salva solo se il piano riesce (una sola per utente, la nuova sostituisce la vecchia, in una transazione).
 5. Ognuno vede solo la sua cucinata: filtro sull'utente del token in ogni query.
 6. Test sul seed (sul DB `cucina_test`, dopo il seed): `ordine` senza buchi; attesa vuota solo sull'ultimo passaggio di una ricetta; cotture in forno con attesa 0; ogni cottura in forno preceduta da "Inforna"; ingredienti delle azioni presenti nella ricetta.
-7. **Prima di scrivere l'ottimizzatore** vanno decise le sezioni 5 (contratto) e 6 (struttura) di `docs/OTTIMIZZATORE.md`.
+7. Nei test delle API usa `piano_finto` con `app.dependency_overrides[get_ottimizzatore]` (risposta immediata); l'ottimizzatore vero ha i suoi test in `test_ottimizzatore.py`.
 8. Locale o online (Vercel) è da chiarire col docente: se online, cambiano `DATABASE_URL`, fuso orario e limiti di OR-Tools. Per ora tutto in locale, niente `DATABASE_URL`.
 9. Il backend passa all'ottimizzatore l'orario minimo di inizio: adesso (fuso `Europe/Rome`) se la cucinata è oggi, mezzanotte altrimenti.
 10. Schema provato su PostgreSQL 18 il 01/12 (solo struttura: 8 tabelle, 23 CHECK, si ricarica due volte); con seed e cucinata di esempio va riprovato quando c'è `seed.py`.
+11. La rotta che calcola il piano va scritta con `def`, non `async def`: il calcolo dura fino a 20 s e così non blocca il server.
+12. `PianoImpossibile` e `TempoScaduto` sono errori diversi, con messaggi diversi (classe base `ErroreOttimizzatore`): i codici HTTP si decidono con le API.
+13. Test dell'ottimizzatore: ricette prese da `db/ricette.json`. Il contratto non ripete i `CHECK` dello schema, quindi i casi scritti a mano vanno controllati a mano (`ottimizzatore/README.md`).
 
 ## Git
 - `main` funziona sempre: mai commit diretti, si passa da una pull request.
