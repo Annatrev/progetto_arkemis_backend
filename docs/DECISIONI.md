@@ -33,6 +33,7 @@ Per ogni scelta di progetto il riferimento è il repository del corso: https://g
 - Contratto backend–ottimizzatore: `ottimizzatore/contratto.py` (v1). Non ripete i controlli dello schema (una regola, un posto solo); controlla solo ricette doppie e utensili mancanti.
 - Test dell'ottimizzatore: con ricette prese da `ricette.json`; i casi scritti a mano vanno controllati contro le regole dello schema (nota in `ottimizzatore/README.md`).
 - Tutte le regole e il contratto dell'ottimizzatore, con la tabella "chi fa cosa": `OTTIMIZZATORE.md`.
+- Codici HTTP come nel corso (02/12): **422** solo quando rifiuta Pydantic; **400** quando il controllo è scritto nella rotta (giorno nel passato, ricetta doppia, orario non a passi di 15 min), come «desideri» in Agrabah. Token di 18 ore.
 
 ## Database (schema v0.3, provato su Postgres 16 da Claude AI e su PostgreSQL 18 in locale, solo struttura)
 - 6 entità + 2 ponte: utenti, ricette, ingredienti, ricette_ingredienti, utensili, passaggi, cucinate, cucinate_ricette.
@@ -100,8 +101,9 @@ Cosa prova: 4 teglie con intervallo comune 185–190 °C ma limite 3, e cotture 
 - [x] Ottimizzatore scritto e testato (01/12): 50 test, demo 155 min di forno, inizio 16:37, ottimo dimostrato; `cucinata_esempio.sql` con il piano vero
 - [ ] Da confermare: impegno di "Spegni il forno" (ora `esclusivo`)
 - [x] DB `cucina` e `cucina_test` creati; `carica_ricette.py` + test sulle ricette in `test_cucina.py` (02/12, PostgreSQL 18)
-- [ ] Backend + API (con `piano_finto` nei test)
+- [x] Registrazione, login, `GET /me`, `GET /ricette` (02/12)
+- [ ] Backend + API (con `piano_finto` nei test): si segue la roadmap in `USER_STORIES.md`
 
 ## Questioni aperte
 - Come assicurarsi di togliere le cose dal fuoco/forno quando sono pronte: proposta del riquadro "In corso" (sopra), da confermare col frontend.
-- Codici HTTP degli errori del calcolo (piano impossibile, tempo scaduto): con le API.
+- Codici HTTP degli errori del calcolo: proposti 400 (piano impossibile) e 503 (tempo scaduto, da confermare: il corso non ha un caso simile).
