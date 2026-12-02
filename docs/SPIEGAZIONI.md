@@ -16,6 +16,7 @@
 10. [Il login: `POST /login`](#10-il-login-post-login)
 11. [Chi sono: `GET /me`](#11-chi-sono-get-me)
 12. [L'elenco delle ricette: `GET /ricette`](#12-lelenco-delle-ricette-get-ricette)
+13. [La nuova cucinata: i controlli](#13-la-nuova-cucinata-i-controlli)
 
 Glossario veloce in fondo.
 
@@ -340,6 +341,65 @@ def lista_ricette(utente: UtenteDB = Depends(utente_corrente), db: Session = Dep
 
 **Provare a mano su `/docs`:** login → **Authorize** → `GET /ricette` → **Try it out** → **Execute**. Senza Authorize: 401 "Manca il token".
 
+## 13. La nuova cucinata: i controlli
+
+È il passo 4 della roadmap (US06 e US07). `POST /cucinata` per ora **controlla e basta**: il calcolo e il salvataggio arrivano al passo 5.
+
+**Due stampi in entrata:**
+
+```python
+class RicettaScelta(BaseModel):
+    ricetta_id: int
+    prontezza: Literal["alle", "entro_le"]
+    ora: time
+
+
+class CucinataNuova(BaseModel):
+    giorno: date
+    ricette: list[RicettaScelta] = Field(min_length=1)
+```
+
+- **`RicettaScelta`** è una riga del modulo: quale ricetta, "alle" o "entro le", e l'orario. Corrisponde a una riga di `cucinate_ricette`.
+- **`Literal["alle", "entro_le"]`**: solo questi due valori, come `turno: Literal["sera", "notte"]` nella villa (giorno 7). Sono gli stessi del `CHECK` nello schema.
+- **`time`** e **`date`** (da `datetime`, come `datetime` e `timedelta` nel token): Pydantic trasforma `"20:00"` in un orario e `"2026-12-03"` in una data. Se il testo non è un orario o una data → 422.
+- **`list[RicettaScelta]`**: una lista di stampi dentro uno stampo. Pydantic controlla ogni elemento.
+- **`Field(min_length=1)`**: almeno una ricetta. È lo stesso `min_length` della password, ma su una lista conta gli elementi.
+- Nessun campo ha un valore predefinito: se ne manca uno → 422.
+
+**La rotta:**
+
+```python
+@app.post("/cucinata")
+def nuova_cucinata(dati: CucinataNuova, utente: UtenteDB = Depends(utente_corrente), db: Session = Depends(get_db)):
+    if dati.giorno < date.today():
+        raise HTTPException(status_code=400, detail="Il giorno è già passato")
+    ricette_id = [scelta.ricetta_id for scelta in dati.ricette]
+    if len(ricette_id) != len(set(ricette_id)):
+        raise HTTPException(status_code=400, detail="Hai scelto la stessa ricetta due volte")
+    for scelta in dati.ricette:
+        if scelta.ora.minute % 15 != 0 or scelta.ora.second != 0:
+            raise HTTPException(status_code=400, detail="Gli orari vanno a passi di 15 minuti")
+        if db.get(RicettaDB, scelta.ricetta_id) is None:
+            raise HTTPException(status_code=404, detail="Ricetta non trovata")
+```
+
+Quando la rotta parte, Pydantic ha già fatto i suoi controlli (422). Qui ci sono quelli che Pydantic non sa fare da solo:
+
+- **`dati.giorno < date.today()`**: `date.today()` è la data di oggi sul computer. Le date si confrontano come numeri: ieri è "minore" di oggi. Oggi va bene, perché `<` e non `<=`.
+- **La ricetta doppia**:
+  - `ricette_id` è la lista degli id scelti, per esempio `[1, 1]`;
+  - `set(...)` toglie i doppioni: `{1}`;
+  - se le due lunghezze sono diverse, c'era un doppione.
+- **I 15 minuti**: `scelta.ora.minute` sono i minuti dell'orario (20:10 → 10). `% 15` è il resto della divisione per 15: è 0 solo per 0, 15, 30 e 45. Controlliamo anche i secondi, perché nello schema c'è lo stesso `CHECK`.
+- **`db.get(RicettaDB, id)`**: cerca la ricetta per id, come nel controllore. Se non c'è → 404, come "non esiste" nel corso.
+- Ogni `raise` ferma la rotta subito: il primo errore trovato è quello che arriva.
+
+**Perché 400 e non 422?** Come nel corso: **422** quando i dati li rifiuta **Pydantic** (manca il giorno, 0 ricette, prontezza sbagliata); **400** quando il controllo è **scritto da noi nella rotta**. In Agrabah, per `/desideri`, il testo corto dà 422 (`Field`) e la parola «desideri» trovata con un `if` dà 400. La regola sta anche in `DECISIONI.md`.
+
+**I test** usano `NUOVA`, una cucinata giusta per domani, e ogni test ne cambia un pezzo con `{**NUOVA, "giorno": ieri}`. Il `**` copia il dizionario e poi sostituisce solo quella chiave. È il trucco di Agrabah (`{**ALADDIN, "password": "corta"}`).
+
+**Provare su `/docs`** (con Authorize): `POST /cucinata` con un giorno di ieri → 400; con `"ora": "20:10"` → 400; con `ricetta_id` 999 → 404. Con dati giusti adesso risponde 200 e `null`: è normale, il resto arriva al passo 5.
+
 ---
 
 ## Glossario
@@ -355,4 +415,9 @@ def lista_ricette(utente: UtenteDB = Depends(utente_corrente), db: Session = Dep
 - **Controllore / dipendenza**: funzione usata con `Depends` che sta all'ingresso di una rotta (es. `get_db`, `utente_corrente`).
 - **`scalar` / `scalars`**: esegue una query e dà una riga (o `None`) / tante righe (con `.all()` diventano una lista).
 - **`order_by`**: l'ordine delle righe (`ORDER BY` in SQL); senza, l'ordine non è garantito.
+- **`date` / `time`**: una data (`2026-12-03`) / un orario (`20:00`), da `datetime`; Pydantic li legge dal testo.
+- **`set`**: una raccolta senza doppioni; `len(lista) != len(set(lista))` vuol dire "c'è un doppione".
+- **`%`**: il resto della divisione (`25 % 15` è 10).
+- **`{**dizionario, "chiave": valore}`**: copia del dizionario con una chiave cambiata (usato nei test).
+- **`Literal[...]`**: il campo accetta solo quei valori.
 - **UTC**: l'ora "universale", senza ora legale; si usa per le scadenze.

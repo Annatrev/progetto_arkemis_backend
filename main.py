@@ -1,3 +1,6 @@
+from datetime import date, time
+from typing import Literal
+
 from fastapi import Depends, FastAPI, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
@@ -41,6 +44,17 @@ class Ricetta(BaseModel):
     porzioni_base: int
 
 
+class RicettaScelta(BaseModel):
+    ricetta_id: int
+    prontezza: Literal["alle", "entro_le"]
+    ora: time
+
+
+class CucinataNuova(BaseModel):
+    giorno: date
+    ricette: list[RicettaScelta] = Field(min_length=1)
+
+
 @app.get("/")
 def home():
     return {"app": "Organizzatore di giornate in cucina"}
@@ -75,3 +89,17 @@ def chi_sono(utente: UtenteDB = Depends(utente_corrente)) -> Utente:
 @app.get("/ricette")
 def lista_ricette(utente: UtenteDB = Depends(utente_corrente), db: Session = Depends(get_db)) -> list[Ricetta]:
     return db.scalars(select(RicettaDB).order_by(RicettaDB.nome)).all()
+
+
+@app.post("/cucinata")
+def nuova_cucinata(dati: CucinataNuova, utente: UtenteDB = Depends(utente_corrente), db: Session = Depends(get_db)):
+    if dati.giorno < date.today():
+        raise HTTPException(status_code=400, detail="Il giorno è già passato")
+    ricette_id = [scelta.ricetta_id for scelta in dati.ricette]
+    if len(ricette_id) != len(set(ricette_id)):
+        raise HTTPException(status_code=400, detail="Hai scelto la stessa ricetta due volte")
+    for scelta in dati.ricette:
+        if scelta.ora.minute % 15 != 0 or scelta.ora.second != 0:
+            raise HTTPException(status_code=400, detail="Gli orari vanno a passi di 15 minuti")
+        if db.get(RicettaDB, scelta.ricetta_id) is None:
+            raise HTTPException(status_code=404, detail="Ricetta non trovata")

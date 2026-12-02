@@ -1,5 +1,5 @@
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 # i test usano cucina_test e una chiave finta, cosi' non toccano i miei dati
@@ -240,3 +240,63 @@ def test_ricette_tutte():
 def test_ricette_senza_login():
     risposta = client.get("/ricette")
     assert risposta.status_code == 401, "Senza token: 401. Nel def manca Depends(utente_corrente)?"
+
+
+# ------------------------------------------------------------ US06 e US07 · i controlli della nuova cucinata
+DOMANI = str(date.today() + timedelta(days=1))
+NUOVA = {
+    "giorno": DOMANI,
+    "ricette": [
+        {"ricetta_id": 1, "prontezza": "alle", "ora": "20:00"},
+        {"ricetta_id": 2, "prontezza": "entro_le", "ora": "20:00"},
+    ],
+}
+
+
+def test_cucinata_senza_login():
+    risposta = client.post("/cucinata", json=NUOVA)
+    assert risposta.status_code == 401, "Senza token: 401. Nel def manca Depends(utente_corrente)?"
+
+
+def test_cucinata_dati_sbagliati():
+    marco = con_token(utente_nel_database())
+    senza_giorno = {"ricette": NUOVA["ricette"]}
+    assert client.post("/cucinata", json=senza_giorno, headers=marco).status_code == 422, "Il giorno è obbligatorio"
+    assert client.post("/cucinata", json={**NUOVA, "ricette": []}, headers=marco).status_code == 422, \
+        "Almeno una ricetta: Field(min_length=1)"
+    verso_le = {**NUOVA, "ricette": [{"ricetta_id": 1, "prontezza": "verso le", "ora": "20:00"}]}
+    assert client.post("/cucinata", json=verso_le, headers=marco).status_code == 422, \
+        'La prontezza è "alle" o "entro_le": Literal'
+    senza_ora = {**NUOVA, "ricette": [{"ricetta_id": 1, "prontezza": "alle"}]}
+    assert client.post("/cucinata", json=senza_ora, headers=marco).status_code == 422, "L'orario è obbligatorio"
+
+
+def test_cucinata_giorno_passato():
+    ieri = str(date.today() - timedelta(days=1))
+    risposta = client.post("/cucinata", json={**NUOVA, "giorno": ieri}, headers=con_token(utente_nel_database()))
+    assert risposta.status_code == 400, "Il giorno non può essere nel passato: lo controlla la rotta, quindi 400"
+    assert risposta.json()["detail"] == "Il giorno è già passato"
+
+
+def test_cucinata_ricetta_doppia():
+    doppia = {**NUOVA, "ricette": [
+        {"ricetta_id": 1, "prontezza": "alle", "ora": "20:00"},
+        {"ricetta_id": 1, "prontezza": "entro_le", "ora": "21:00"},
+    ]}
+    risposta = client.post("/cucinata", json=doppia, headers=con_token(utente_nel_database()))
+    assert risposta.status_code == 400, "La stessa ricetta due volte: 400"
+    assert risposta.json()["detail"] == "Hai scelto la stessa ricetta due volte"
+
+
+def test_cucinata_orario_non_a_15_minuti():
+    storta = {**NUOVA, "ricette": [{"ricetta_id": 1, "prontezza": "alle", "ora": "20:10"}]}
+    risposta = client.post("/cucinata", json=storta, headers=con_token(utente_nel_database()))
+    assert risposta.status_code == 400, "Gli orari vanno a passi di 15 minuti: 20:10 no"
+    assert risposta.json()["detail"] == "Gli orari vanno a passi di 15 minuti"
+
+
+def test_cucinata_ricetta_che_non_esiste():
+    sparita = {**NUOVA, "ricette": [{"ricetta_id": 999, "prontezza": "alle", "ora": "20:00"}]}
+    risposta = client.post("/cucinata", json=sparita, headers=con_token(utente_nel_database()))
+    assert risposta.status_code == 404, "La ricetta 999 non c'è: 404"
+    assert risposta.json()["detail"] == "Ricetta non trovata"
