@@ -12,7 +12,7 @@ Un passo = test + codice + capitolo di `SPIEGAZIONI.md` + un commit. Ogni passo 
 - [x] 2. Login e chi sono · `POST /login`, `GET /me` · US02, US26 (`/me`)
 - [x] 3. Elenco ricette · `GET /ricette` · US04
 - [x] 4. Controlli della nuova cucinata · `POST /cucinata` (solo i controlli) · US06 (giorno, 0 ricette, doppioni, 404), US07 (alle/entro le, passi di 15 minuti)
-- [ ] 5. Calcolo e salvataggio · `POST /cucinata` · US10 (calcolo con `piano_finto`, orario minimo, una sola transazione, la nuova sostituisce la vecchia)
+- [x] 5. Calcolo e salvataggio · `POST /cucinata` · US10 (calcolo con `piano_finto`, orario minimo, una sola transazione, la nuova sostituisce la vecchia)
 - [ ] 6. Errori del calcolo · `POST /cucinata` · US10 (400 impossibile, 503 tempo scaduto), US06 (la cucinata vecchia resta com'era)
 - [ ] 7. La mia cucinata · `GET /cucinata` · US26, US10 (il piano salvato non cambia)
 - [ ] 8. Iniziamo · `POST /cucinata/inizia` · US20
@@ -69,12 +69,12 @@ Come chi cucina voglio dire per ogni ricetta se dev'essere pronta *alle* o *entr
 
 **US10 · Calcolo e ora di inizio**
 Come chi cucina voglio sapere a che ora devo iniziare, così mi organizzo la giornata.
-- [ ] [API] `POST /cucinata` (rotta scritta con `def`) calcola il piano e salva in una sola transazione cucinata, ricette e piano. La nuova cucinata sostituisce la vecchia.
-- [ ] [API] Il backend passa all'ottimizzatore l'orario minimo di inizio: adesso (fuso `Europe/Rome`) se il giorno è oggi, 00:00 altrimenti.
+- [x] [API] `POST /cucinata` (rotta scritta con `def`) calcola il piano e salva in una sola transazione cucinata, ricette e piano. La nuova cucinata sostituisce la vecchia.
+- [x] [API] Il backend passa all'ottimizzatore l'orario minimo di inizio: adesso (fuso `Europe/Rome`) se il giorno è oggi, 00:00 altrimenti.
 - [ ] [API] Piano impossibile (anche perché dovrebbe iniziare prima dell'orario minimo) → 400 con il messaggio dell'ottimizzatore; non si salva niente.
 - [ ] [API] Tempo scaduto → 503 ⚠ (il corso non ha un caso simile) con il suo messaggio, diverso da "impossibile"; non si salva niente.
 - [ ] [API] Il piano salvato non cambia: `GET /cucinata` restituisce lo stesso piano, riletto con `Piano.model_validate`.
-- [ ] [API] Nei test si usano `piano_finto`, `piano_impossibile` e `tempo_scaduto` con `app.dependency_overrides[get_ottimizzatore]`.
+- [x] [API] Nei test si usano `piano_finto`, `piano_impossibile` e `tempo_scaduto` con `app.dependency_overrides[get_ottimizzatore]`.
 - [ ] [UI] Durante il calcolo (fino a 20 s) vedo un messaggio di attesa e il pulsante è disattivato.
 - [ ] [UI] A calcolo finito vedo l'ora di inizio, l'ora di fine e i minuti di forno.
 - [ ] [UI] Se c'è un errore vedo il messaggio e il modulo resta compilato, così correggo.

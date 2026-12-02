@@ -17,6 +17,7 @@
 11. [Chi sono: `GET /me`](#11-chi-sono-get-me)
 12. [L'elenco delle ricette: `GET /ricette`](#12-lelenco-delle-ricette-get-ricette)
 13. [La nuova cucinata: i controlli](#13-la-nuova-cucinata-i-controlli)
+14. [La nuova cucinata: calcolo e salvataggio](#14-la-nuova-cucinata-calcolo-e-salvataggio)
 
 Glossario veloce in fondo.
 
@@ -398,7 +399,181 @@ Quando la rotta parte, Pydantic ha già fatto i suoi controlli (422). Qui ci son
 
 **I test** usano `NUOVA`, una cucinata giusta per domani, e ogni test ne cambia un pezzo con `{**NUOVA, "giorno": ieri}`. Il `**` copia il dizionario e poi sostituisce solo quella chiave. È il trucco di Agrabah (`{**ALADDIN, "password": "corta"}`).
 
-**Provare su `/docs`** (con Authorize): `POST /cucinata` con un giorno di ieri → 400; con `"ora": "20:10"` → 400; con `ricetta_id` 999 → 404. Con dati giusti adesso risponde 200 e `null`: è normale, il resto arriva al passo 5.
+**Provare su `/docs`** (con Authorize): `POST /cucinata` con un giorno di ieri → 400; con `"ora": "20:10"` → 400; con `ricetta_id` 999 → 404. (Dal passo 5, con dati giusti, risponde 201 con la cucinata: capitolo 14.)
+
+## 14. La nuova cucinata: calcolo e salvataggio
+
+È il passo 5 della roadmap (US10). Dopo i controlli del capitolo 13, `POST /cucinata` prepara il problema, chiama l'ottimizzatore e salva la cucinata.
+
+### I modelli (`modelli.py`)
+
+```python
+class CucinataDB(Base):
+    __tablename__ = "cucinate"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    utente_id: Mapped[int]
+    giorno: Mapped[date]
+    stato: Mapped[str]
+    # il piano dell'ottimizzatore, salvato intero come JSON
+    piano: Mapped[dict] = mapped_column(JSONB)
+    passo_corrente: Mapped[int | None]
+
+
+class CucinataRicettaDB(Base):
+    __tablename__ = "cucinate_ricette"
+
+    cucinata_id: Mapped[int] = mapped_column(primary_key=True)
+    ricetta_id: Mapped[int] = mapped_column(primary_key=True)
+    prontezza: Mapped[str]
+    ora: Mapped[time]
+```
+
+- Le colonne sono quelle di `db/schema.sql`, scritte come le altre classi.
+- **`Mapped[date]`, `Mapped[time]`**: le colonne `DATE` e `TIME`. SQLAlchemy le trasforma in `date` e `time` di Python.
+- **`piano: Mapped[dict] = mapped_column(JSONB)`**: è l'unica novità. Per `int` o `str` SQLAlchemy capisce da solo il tipo della colonna; per un dizionario no, perché potrebbe essere `JSON` o `JSONB`. Glielo diciamo noi: `JSONB`, come nello schema.
+- **`CucinataRicettaDB`** ha la chiave fatta da due colonne, come `RicettaIngredienteDB`: una ricetta compare una volta sola in una cucinata.
+
+### La "presa" dell'ottimizzatore
+
+```python
+def get_ottimizzatore() -> Ottimizzatore:
+    return calcola_piano
+```
+
+- È una dipendenza come `get_db`: la rotta la chiede con `Depends(get_ottimizzatore)` e riceve **la funzione** `calcola_piano` (senza parentesi: non la chiamiamo, la passiamo).
+- **Perché non chiamare direttamente `calcola_piano`?** Nei test vogliamo un ottimizzatore finto, che risponde subito. Con la dipendenza si può cambiare dall'esterno:
+
+```python
+app.dependency_overrides[get_ottimizzatore] = lambda: piano_finto
+```
+
+  `dependency_overrides` è un dizionario di FastAPI: "quando una rotta chiede `get_ottimizzatore`, usa questa al suo posto". `lambda: piano_finto` è una funzione corta che restituisce `piano_finto`. Lo mettiamo nella fixture, quindi vale in ogni test. Nel corso non c'è: è la regola 7 di CLAUDE.md.
+- **`Ottimizzatore`** (da `contratto.py`) è il tipo "funzione che riceve un `Problema` e restituisce un `Piano`". Il vero e il finto hanno questa forma, per questo si possono scambiare.
+
+### Preparare il problema (`prepara_problema`)
+
+L'ottimizzatore non sa niente del database: vuole un `Problema` (capitolo 2, terzo uso di Pydantic). Questa funzione legge il DB e lo costruisce.
+
+```python
+def prepara_problema(dati: CucinataNuova, db: Session) -> Problema:
+    ricette = []
+    for scelta in dati.ricette:
+        ricetta = db.get(RicettaDB, scelta.ricetta_id)
+        passaggi = []
+        for p in db.scalars(select(PassaggioDB).where(PassaggioDB.ricetta_id == ricetta.id).order_by(PassaggioDB.ordine)):
+```
+
+- Per ogni ricetta scelta: la riga della ricetta, poi i suoi passaggi **in ordine** (`order_by(PassaggioDB.ordine)`). L'ordine conta: è l'ordine in cui vanno fatti.
+- Il `for` scorre direttamente il risultato di `db.scalars(...)`: senza `.all()`, perché la lista non ci serve, ci basta scorrerle una alla volta.
+
+```python
+            utensile = None
+            if p.utensile_id is not None:
+                utensile = db.get(UtensileDB, p.utensile_id).tipo
+            ingrediente = None
+            if p.ingrediente_id is not None:
+                ingrediente = db.get(IngredienteDB, p.ingrediente_id).nome
+```
+
+- Nel DB il passaggio ha gli **id** (`utensile_id` 4); l'ottimizzatore vuole i **nomi** ("pentolino"). Se l'id c'è, cerchiamo la riga e prendiamo il nome; se no resta `None`.
+
+```python
+            passaggi.append(PassaggioIn(descrizione=p.descrizione, durata_min=p.durata_min, ...))
+        ricette.append(RicettaIn(nome=ricetta.nome, prontezza=scelta.prontezza, ora=scelta.ora, passaggi=passaggi))
+```
+
+- Riempiamo gli stampi del contratto: un `PassaggioIn` per ogni passaggio, un `RicettaIn` per ogni ricetta. Prontezza e orario vengono dal modulo (`scelta`), il resto dal DB.
+
+```python
+    utensili = {}
+    for u in db.scalars(select(UtensileDB)):
+        utensili[u.tipo] = u.quantita
+```
+
+- Il dizionario `{tipo: quantità}` che vuole il contratto, per esempio `{"padella": 2, ...}`.
+
+```python
+    if dati.giorno == date.today():
+        inizio_minimo = datetime.now().time()
+    else:
+        inizio_minimo = time(0, 0)
+    return Problema(ricette=ricette, utensili=utensili, inizio_minimo=inizio_minimo)
+```
+
+- **L'orario minimo** (US10): se la cucinata è oggi, non si può iniziare prima di adesso. Se è un altro giorno, da mezzanotte. `datetime.now().time()` prende solo l'ora di adesso.
+- L'ora è quella del computer. In locale è già `Europe/Rome`; se un giorno andiamo online va rivisto (è tra le cose da chiarire in `DECISIONI.md`).
+
+### La rotta
+
+```python
+@app.post("/cucinata", status_code=status.HTTP_201_CREATED)
+def nuova_cucinata(dati: CucinataNuova, utente: UtenteDB = Depends(utente_corrente), db: Session = Depends(get_db),
+                   ottimizzatore: Ottimizzatore = Depends(get_ottimizzatore)) -> Cucinata:
+    ...i controlli del capitolo 13...
+    piano = ottimizzatore(prepara_problema(dati, db))
+```
+
+- **201**: nasce una cucinata, come la registrazione.
+- È scritta con **`def`**, non `async def`: il calcolo vero dura fino a 20 secondi e così il server non si blocca (regola 11 di CLAUDE.md).
+- Il piano si calcola **prima** di toccare il database: se il calcolo fallisce (passo 6), non abbiamo ancora cambiato niente.
+
+```python
+    vecchia = db.scalar(select(CucinataDB).where(CucinataDB.utente_id == utente.id))
+    if vecchia is not None:
+        db.delete(vecchia)
+        db.flush()
+```
+
+- **Una sola cucinata per utente**: cerchiamo quella vecchia e la togliamo (`db.delete`, come la cancellazione di un tesoro in Agrabah). Le sue righe di `cucinate_ricette` se ne vanno da sole: nello schema c'è `ON DELETE CASCADE`.
+- **`db.flush()`**: manda subito la cancellazione al database, **senza salvarla per sempre**. Serve perché `utente_id` è `UNIQUE`: se la nuova arrivasse prima che la vecchia sia tolta, ci sarebbero due cucinate dello stesso utente e il database direbbe di no.
+
+```python
+    cucinata = CucinataDB(utente_id=utente.id, giorno=dati.giorno, stato="pianificata", piano=piano.model_dump())
+    db.add(cucinata)
+    db.flush()
+```
+
+- **`piano.model_dump()`** trasforma il `Piano` (stampo Pydantic) in un dizionario, che va nella colonna `JSONB`. È "la fotografia" del piano.
+- **`stato="pianificata"`**: lo scriviamo noi (nello schema è anche il valore predefinito).
+- **`db.flush()`** di nuovo: come in `carica_ricette`, serve per avere `cucinata.id` prima del `commit`, perché le righe di `cucinate_ricette` lo usano.
+
+```python
+    for scelta in dati.ricette:
+        db.add(CucinataRicettaDB(cucinata_id=cucinata.id, ricetta_id=scelta.ricetta_id,
+                                 prontezza=scelta.prontezza, ora=scelta.ora))
+    db.commit()
+    db.refresh(cucinata)
+    return cucinata
+```
+
+- Una riga per ogni ricetta scelta.
+- **Un solo `commit` alla fine**: cancellazione della vecchia, cucinata nuova e ricette diventano vere **tutte insieme**. Se qualcosa va storto prima, non si salva niente e la vecchia resta (è "una sola transazione" di US10).
+- `refresh` e `return` come nella registrazione.
+
+### Lo stampo in uscita
+
+```python
+class Cucinata(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    giorno: date
+    stato: str
+    passo_corrente: int | None
+    piano: Piano
+```
+
+- La rotta restituisce una riga `CucinataDB`. Il campo `piano` nella riga è un dizionario; con **`piano: Piano`** Pydantic lo ricontrolla con lo stampo dell'ottimizzatore. È il `Piano.model_validate` del promemoria 3 di CLAUDE.md, fatto da FastAPI.
+- Lo stesso stampo servirà a `GET /cucinata` (passo 7).
+
+### I test
+
+- **`test_cucinata_nuova`**: 201; giorno, stato `pianificata`, `passo_corrente` vuoto; il piano è quello di `piano_finto` (inizio 16:37); nel DB c'è la cucinata con lo stesso piano e le due ricette scelte in `cucinate_ricette`.
+- **`test_cucinata_sostituisce_la_vecchia`**: Anna ha già la cucinata di esempio (6 ricette). Dopo la nuova, ha **una** cucinata, di domani, e in `cucinate_ricette` restano solo le 2 nuove.
+- **`test_cucinata_il_problema_per_l_ottimizzatore`**: al posto di `piano_finto` mettiamo una **spia**, una funzione che si segna il `Problema` che riceve e poi risponde come `piano_finto`. Così controlliamo cosa arriva all'ottimizzatore: le ricette in ordine, i 17 passaggi dell'arrosto in ordine, i **nomi** di utensili e ingredienti (non gli id), il dizionario degli utensili, mezzanotte per domani.
+- **`test_cucinata_oggi_si_inizia_da_adesso`**: con il giorno di oggi, l'orario minimo è "adesso" (meno di un minuto di differenza).
+
+**Provare su `/docs` o Postman** (con il token): `POST /cucinata` con un giorno futuro → 201 con il piano. Qui gira l'ottimizzatore **vero**: può metterci qualche secondo. Con Polenta alle 20 e Arrosto in padella entro le 20 si inizia alle 17:07.
 
 ---
 
@@ -420,4 +595,10 @@ Quando la rotta parte, Pydantic ha già fatto i suoi controlli (422). Qui ci son
 - **`%`**: il resto della divisione (`25 % 15` è 10).
 - **`{**dizionario, "chiave": valore}`**: copia del dizionario con una chiave cambiata (usato nei test).
 - **`Literal[...]`**: il campo accetta solo quei valori.
+- **JSONB**: colonna di PostgreSQL che contiene un JSON (per noi il piano intero).
+- **`model_dump()`**: da stampo Pydantic a dizionario.
+- **`dependency_overrides`**: dizionario di FastAPI per sostituire una dipendenza (nei test: l'ottimizzatore finto al posto del vero).
+- **`lambda`**: una funzione di una riga, senza nome.
+- **Spia**: nei test, una funzione finta che si segna con cosa è stata chiamata.
+- **Transazione**: più modifiche che diventano vere tutte insieme con un solo `commit`, o nessuna.
 - **UTC**: l'ora "universale", senza ora legale; si usa per le scadenze.

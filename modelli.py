@@ -1,5 +1,7 @@
+from datetime import date, time
 from decimal import Decimal
 
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from database import Base
@@ -67,3 +69,24 @@ class PassaggioDB(Base):
     utensile_id: Mapped[int | None]
     ingrediente_id: Mapped[int | None]
     attesa_max_min: Mapped[int | None]
+
+
+class CucinataDB(Base):
+    __tablename__ = "cucinate"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    utente_id: Mapped[int]
+    giorno: Mapped[date]
+    stato: Mapped[str]
+    # il piano dell'ottimizzatore, salvato intero come JSON
+    piano: Mapped[dict] = mapped_column(JSONB)
+    passo_corrente: Mapped[int | None]
+
+
+class CucinataRicettaDB(Base):
+    __tablename__ = "cucinate_ricette"
+
+    cucinata_id: Mapped[int] = mapped_column(primary_key=True)
+    ricetta_id: Mapped[int] = mapped_column(primary_key=True)
+    prontezza: Mapped[str]
+    ora: Mapped[time]

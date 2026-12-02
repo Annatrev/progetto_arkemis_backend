@@ -1,5 +1,5 @@
 import os
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 
 # i test usano cucina_test e una chiave finta, cosi' non toccano i miei dati
@@ -16,8 +16,9 @@ from sqlalchemy.orm import Session
 
 from carica_ricette import carica_ricette
 from database import engine
-from main import app
+from main import app, get_ottimizzatore
 from ottimizzatore.contratto import Piano
+from ottimizzatore.finto import piano_finto
 
 client = TestClient(app)
 SCHEMA = (Path(__file__).parent / "db" / "schema.sql").read_text()
@@ -40,6 +41,8 @@ def cucina_come_nuova():
         carica_ricette(db)
     with psycopg.connect(dbname="cucina_test") as conn:
         conn.execute(CUCINATA)
+    # nei test l'ottimizzatore e' quello finto: risponde subito con il piano di esempio
+    app.dependency_overrides[get_ottimizzatore] = lambda: piano_finto
 
 
 def test_home():
@@ -300,3 +303,75 @@ def test_cucinata_ricetta_che_non_esiste():
     risposta = client.post("/cucinata", json=sparita, headers=con_token(utente_nel_database()))
     assert risposta.status_code == 404, "La ricetta 999 non c'è: 404"
     assert risposta.json()["detail"] == "Ricetta non trovata"
+
+
+# ------------------------------------------------------------ US10 · calcolo e salvataggio
+def test_cucinata_nuova():
+    marco_id = utente_nel_database()
+    risposta = client.post("/cucinata", json=NUOVA, headers=con_token(marco_id))
+    assert risposta.status_code == 201, "La cucinata è nuova: 201 nel decoratore"
+    cucinata = risposta.json()
+    assert cucinata["giorno"] == DOMANI
+    assert cucinata["stato"] == "pianificata"
+    assert cucinata["passo_corrente"] is None, "Il passo corrente c'è solo da quando si inizia"
+    assert cucinata["piano"]["inizio"] == "16:37", "Nei test l'ottimizzatore è piano_finto: il piano è quello di esempio"
+
+    righe = sql("SELECT piano FROM cucinate WHERE utente_id = %s", (marco_id,))
+    assert len(righe) == 1, "La cucinata è nel database"
+    assert righe[0]["piano"] == cucinata["piano"], "Il piano si salva intero: piano.model_dump()"
+    scelte = sql("SELECT ricetta_id, prontezza, ora FROM cucinate_ricette WHERE cucinata_id = %s ORDER BY ricetta_id",
+                 (cucinata["id"],))
+    assert [(s["ricetta_id"], s["prontezza"], s["ora"]) for s in scelte] == \
+        [(1, "alle", time(20, 0)), (2, "entro_le", time(20, 0))], "Le ricette scelte vanno in cucinate_ricette"
+
+
+def test_cucinata_sostituisce_la_vecchia():
+    anna_id = sql("SELECT id FROM utenti WHERE username = 'anna'")[0]["id"]
+    risposta = client.post("/cucinata", json=NUOVA, headers=con_token(anna_id))
+    assert risposta.status_code == 201
+    righe = sql("SELECT giorno FROM cucinate WHERE utente_id = %s", (anna_id,))
+    assert len(righe) == 1, "Una sola cucinata per utente: la nuova sostituisce la vecchia"
+    assert str(righe[0]["giorno"]) == DOMANI
+    assert len(sql("SELECT * FROM cucinate_ricette")) == 2, "Le 6 ricette della vecchia cucinata se ne vanno con lei"
+
+
+def test_cucinata_il_problema_per_l_ottimizzatore():
+    # una spia: si segna il problema che riceve, poi risponde come piano_finto
+    problemi = []
+
+    def spia(problema):
+        problemi.append(problema)
+        return piano_finto(problema)
+
+    app.dependency_overrides[get_ottimizzatore] = lambda: spia
+    client.post("/cucinata", json=NUOVA, headers=con_token(utente_nel_database()))
+    assert len(problemi) == 1, "La rotta chiama l'ottimizzatore una volta"
+    problema = problemi[0]
+    assert [r.nome for r in problema.ricette] == ["Polenta", "Arrosto in padella"]
+    assert [r.prontezza for r in problema.ricette] == ["alle", "entro_le"]
+    arrosto = problema.ricette[1]
+    assert len(arrosto.passaggi) == 17, "Tutti i passaggi della ricetta"
+    primo = sql("SELECT descrizione FROM passaggi WHERE ricetta_id = 2 AND ordine = 1")[0]["descrizione"]
+    assert arrosto.passaggi[0].descrizione == primo, "I passaggi vanno in ordine: order_by(PassaggioDB.ordine)"
+    assert arrosto.passaggi[0].utensile == "pentolino", "All'ottimizzatore vanno i nomi degli utensili, non gli id"
+    trita = arrosto.passaggi[1]
+    assert trita.azione == "trita"
+    assert trita.ingrediente == sql("SELECT nome FROM ingredienti WHERE id = 5")[0]["nome"], \
+        "All'ottimizzatore vanno i nomi degli ingredienti, non gli id"
+    utensili = {u["tipo"]: u["quantita"] for u in sql("SELECT tipo, quantita FROM utensili")}
+    assert problema.utensili == utensili, "Gli utensili sono un dizionario {tipo: quantita}"
+    assert problema.inizio_minimo == time(0, 0), "La cucinata è domani: si può iniziare da mezzanotte"
+
+
+def test_cucinata_oggi_si_inizia_da_adesso():
+    problemi = []
+
+    def spia(problema):
+        problemi.append(problema)
+        return piano_finto(problema)
+
+    app.dependency_overrides[get_ottimizzatore] = lambda: spia
+    oggi = {**NUOVA, "giorno": str(date.today())}
+    client.post("/cucinata", json=oggi, headers=con_token(utente_nel_database()))
+    differenza = datetime.now() - datetime.combine(date.today(), problemi[0].inizio_minimo)
+    assert timedelta(0) <= differenza < timedelta(minutes=1), "La cucinata è oggi: non si può iniziare prima di adesso"

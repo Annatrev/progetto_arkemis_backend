@@ -1,4 +1,4 @@
-from datetime import date, time
+from datetime import date, datetime, time
 from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException, status
@@ -8,7 +8,23 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from database import get_db
-from modelli import RicettaDB, UtenteDB
+from modelli import (
+    CucinataDB,
+    CucinataRicettaDB,
+    IngredienteDB,
+    PassaggioDB,
+    RicettaDB,
+    UtensileDB,
+    UtenteDB,
+)
+from ottimizzatore import calcola_piano
+from ottimizzatore.contratto import (
+    Ottimizzatore,
+    PassaggioIn,
+    Piano,
+    Problema,
+    RicettaIn,
+)
 from sicurezza import calcola_hash, crea_token, password_giusta, utente_corrente
 
 app = FastAPI(title="Organizzatore di giornate in cucina")
@@ -55,6 +71,49 @@ class CucinataNuova(BaseModel):
     ricette: list[RicettaScelta] = Field(min_length=1)
 
 
+class Cucinata(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    giorno: date
+    stato: str
+    passo_corrente: int | None
+    piano: Piano
+
+
+def get_ottimizzatore() -> Ottimizzatore:
+    return calcola_piano
+
+
+def prepara_problema(dati: CucinataNuova, db: Session) -> Problema:
+    ricette = []
+    for scelta in dati.ricette:
+        ricetta = db.get(RicettaDB, scelta.ricetta_id)
+        passaggi = []
+        for p in db.scalars(select(PassaggioDB).where(PassaggioDB.ricetta_id == ricetta.id).order_by(PassaggioDB.ordine)):
+            utensile = None
+            if p.utensile_id is not None:
+                utensile = db.get(UtensileDB, p.utensile_id).tipo
+            ingrediente = None
+            if p.ingrediente_id is not None:
+                ingrediente = db.get(IngredienteDB, p.ingrediente_id).nome
+            passaggi.append(PassaggioIn(descrizione=p.descrizione, durata_min=p.durata_min, impegno=p.impegno,
+                                        luogo=p.luogo, temperatura_min=p.temperatura_min,
+                                        temperatura_max=p.temperatura_max, utensile=utensile, azione=p.azione,
+                                        ingrediente=ingrediente, attesa_max_min=p.attesa_max_min))
+        ricette.append(RicettaIn(nome=ricetta.nome, prontezza=scelta.prontezza, ora=scelta.ora, passaggi=passaggi))
+
+    utensili = {}
+    for u in db.scalars(select(UtensileDB)):
+        utensili[u.tipo] = u.quantita
+
+    # se la cucinata e' oggi non si puo' iniziare prima di adesso
+    if dati.giorno == date.today():
+        inizio_minimo = datetime.now().time()
+    else:
+        inizio_minimo = time(0, 0)
+    return Problema(ricette=ricette, utensili=utensili, inizio_minimo=inizio_minimo)
+
+
 @app.get("/")
 def home():
     return {"app": "Organizzatore di giornate in cucina"}
@@ -91,8 +150,9 @@ def lista_ricette(utente: UtenteDB = Depends(utente_corrente), db: Session = Dep
     return db.scalars(select(RicettaDB).order_by(RicettaDB.nome)).all()
 
 
-@app.post("/cucinata")
-def nuova_cucinata(dati: CucinataNuova, utente: UtenteDB = Depends(utente_corrente), db: Session = Depends(get_db)):
+@app.post("/cucinata", status_code=status.HTTP_201_CREATED)
+def nuova_cucinata(dati: CucinataNuova, utente: UtenteDB = Depends(utente_corrente), db: Session = Depends(get_db),
+                   ottimizzatore: Ottimizzatore = Depends(get_ottimizzatore)) -> Cucinata:
     if dati.giorno < date.today():
         raise HTTPException(status_code=400, detail="Il giorno è già passato")
     ricette_id = [scelta.ricetta_id for scelta in dati.ricette]
@@ -103,3 +163,21 @@ def nuova_cucinata(dati: CucinataNuova, utente: UtenteDB = Depends(utente_corren
             raise HTTPException(status_code=400, detail="Gli orari vanno a passi di 15 minuti")
         if db.get(RicettaDB, scelta.ricetta_id) is None:
             raise HTTPException(status_code=404, detail="Ricetta non trovata")
+
+    piano = ottimizzatore(prepara_problema(dati, db))
+
+    # una sola cucinata per utente
+    vecchia = db.scalar(select(CucinataDB).where(CucinataDB.utente_id == utente.id))
+    if vecchia is not None:
+        db.delete(vecchia)
+        db.flush()
+
+    cucinata = CucinataDB(utente_id=utente.id, giorno=dati.giorno, stato="pianificata", piano=piano.model_dump())
+    db.add(cucinata)
+    db.flush()
+    for scelta in dati.ricette:
+        db.add(CucinataRicettaDB(cucinata_id=cucinata.id, ricetta_id=scelta.ricetta_id,
+                                 prontezza=scelta.prontezza, ora=scelta.ora))
+    db.commit()
+    db.refresh(cucinata)
+    return cucinata
