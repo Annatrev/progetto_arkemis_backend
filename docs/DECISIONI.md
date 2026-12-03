@@ -103,8 +103,11 @@ Cosa prova: 4 teglie con intervallo comune 185–190 °C ma limite 3, e cotture 
 - [ ] Da confermare: impegno di "Spegni il forno" (ora `esclusivo`)
 - [x] DB `cucina` e `cucina_test` creati; `carica_ricette.py` + test sulle ricette in `test_cucina.py` (02/12, PostgreSQL 18)
 - [x] Registrazione, login, `GET /me`, `GET /ricette` (02/12)
+- [x] `POST /cucinata` con controlli, calcolo ed errori (02/12); `GET /cucinata` (03/12, 404 "Non hai ancora una cucinata")
 - [ ] Backend + API (con `piano_finto` nei test): si segue la roadmap in `USER_STORIES.md`
 
 ## Questioni aperte
 - Come assicurarsi di togliere le cose dal fuoco/forno quando sono pronte: proposta del riquadro "In corso" (sopra), da confermare col frontend.
+- Rotta "Fine" (03/12): una rotta a parte, `POST /cucinata/fine`, come `/inizia`. Gli errori per `/inizia`, `/passo` e `/fine` senza cucinata si valutano più avanti.
+- Fuso orario (03/12): per ora `prepara_problema` usa l'ora del computer (`datetime.now()`, `date.today()`); in locale è già Europe/Rome. Da rivedere se si va online.
 - Codici HTTP degli errori del calcolo: fatti 400 (piano impossibile) e 503 (tempo scaduto) il 02/12; il 503 è da confermare col docente (il corso non ha un caso simile).

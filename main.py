@@ -188,3 +188,11 @@ def nuova_cucinata(dati: CucinataNuova, utente: UtenteDB = Depends(utente_corren
     db.commit()
     db.refresh(cucinata)
     return cucinata
+
+
+@app.get("/cucinata")
+def la_mia_cucinata(utente: UtenteDB = Depends(utente_corrente), db: Session = Depends(get_db)) -> Cucinata:
+    cucinata = db.scalar(select(CucinataDB).where(CucinataDB.utente_id == utente.id))
+    if cucinata is None:
+        raise HTTPException(status_code=404, detail="Non hai ancora una cucinata")
+    return cucinata

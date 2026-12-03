@@ -19,6 +19,7 @@
 13. [La nuova cucinata: i controlli](#13-la-nuova-cucinata-i-controlli)
 14. [La nuova cucinata: calcolo e salvataggio](#14-la-nuova-cucinata-calcolo-e-salvataggio)
 15. [La nuova cucinata: gli errori del calcolo](#15-la-nuova-cucinata-gli-errori-del-calcolo)
+16. [La mia cucinata: `GET /cucinata`](#16-la-mia-cucinata-get-cucinata)
 
 Glossario veloce in fondo.
 
@@ -635,6 +636,47 @@ Un aiutante che fotografa la cucinata di Anna (quella di esempio): la riga in `c
 
 ---
 
+## 16. La mia cucinata: `GET /cucinata`
+
+È il passo 7 della roadmap (US26 e l'ultimo criterio di US10). Serve al frontend per **ritrovare** la cucinata: dopo il calcolo, quando riapro l'app, per decidere se mostrare "Vedi l'ultima cucinata" o "Riprendi".
+
+### La rotta
+
+```python
+@app.get("/cucinata")
+def la_mia_cucinata(utente: UtenteDB = Depends(utente_corrente), db: Session = Depends(get_db)) -> Cucinata:
+    cucinata = db.scalar(select(CucinataDB).where(CucinataDB.utente_id == utente.id))
+    if cucinata is None:
+        raise HTTPException(status_code=404, detail="Non hai ancora una cucinata")
+    return cucinata
+```
+
+- **`@app.get("/cucinata")`**: lo stesso indirizzo del `POST`, ma con il metodo GET. Per FastAPI sono due rotte diverse: `POST` crea, `GET` legge. Prima di questa rotta un `GET /cucinata` rispondeva **405** "Method Not Allowed": l'indirizzo esiste, ma non con quel metodo.
+- **`utente: UtenteDB = Depends(utente_corrente)`**: il controllore del capitolo 9. Senza token valido la rotta non parte nemmeno (401). Con il token, `utente` è chi sta facendo la richiesta.
+- **`db.scalar(select(CucinataDB).where(CucinataDB.utente_id == utente.id))`**: "dammi la cucinata **di questo utente**". `scalar` perché ce n'è al massimo una (nello schema `utente_id` è `UNIQUE`); se non c'è, dà `None`.
+- **Il filtro sull'utente è la sicurezza** (promemoria 5): la rotta non riceve un id di cucinata, quindi non c'è modo di chiedere quella di un altro. Ognuno vede solo la sua.
+- **`if cucinata is None: raise HTTPException(404, ...)`**: come "Ricetta non trovata" nel capitolo 13. 404 vuol dire "non esiste": qui, "non hai ancora una cucinata".
+- **`-> Cucinata`**: lo stampo in uscita del capitolo 14, lo stesso del `POST`. Così il frontend riceve **la stessa forma** in tutte e due le rotte.
+- **`return cucinata`**: restituiamo l'oggetto del database. Lo stampo ha `from_attributes=True`, quindi Pydantic legge `id`, `giorno`, `stato`, `passo_corrente` e `piano` dall'oggetto.
+
+### Il piano riletto
+
+Nel database il piano è un JSON (colonna JSONB): per Python è un **dizionario**. Nello stampo c'è `piano: Piano`, quindi Pydantic **controlla** quel dizionario e lo trasforma in un `Piano` (è quello che fa `Piano.model_validate`, promemoria 3). Se il JSON salvato non avesse la forma giusta, avremmo un errore invece di mandare al frontend dati rotti.
+
+Il piano è una **fotografia**: lo calcoliamo una volta nel `POST` e poi lo rileggiamo e basta. Il `GET` non richiama mai l'ottimizzatore.
+
+### I test
+
+- **`test_la_mia_cucinata_senza_login`**: senza token → 401.
+- **`test_la_mia_cucinata_non_c_e`**: Marco è nuovo e non ha cucinate → 404 "Non hai ancora una cucinata".
+- **`test_la_mia_cucinata`**: Anna ha la cucinata di esempio → 200, giorno `2026-12-06`, `pianificata`, `passo_corrente` vuoto. Il piano è uguale a quello del database riletto con `Piano.model_validate(...)` e ritrasformato in dizionario con `model_dump()`.
+- **`test_la_mia_cucinata_e_solo_mia`**: Marco crea la sua cucinata; Anna, con il suo token, vede ancora la sua (giorno `2026-12-06`, non quello di Marco).
+- **`test_la_mia_cucinata_il_piano_non_cambia`**: Marco crea una cucinata e poi la richiede: la risposta del `GET` è **identica** a quella del `POST`, piano compreso (US10).
+
+**Provare a mano** (`/docs`): login come un utente, `POST /cucinata`, poi `GET /cucinata` → la stessa cucinata. Con un utente appena registrato → 404.
+
+---
+
 ## Glossario
 
 - **Hash / impronta**: il risultato a senso unico di una password; si salva al posto della password.
@@ -661,4 +703,5 @@ Un aiutante che fotografa la cucinata di Anna (quella di esempio): la riga in `c
 - **Transazione**: più modifiche che diventano vere tutte insieme con un solo `commit`, o nessuna.
 - **`raise` / `except ... as errore`**: sollevare un errore / prenderlo e dargli un nome per leggerlo.
 - **500 / 503**: errore non gestito nel server (da evitare) / servizio che al momento non ce la fa, riprovare.
+- **405**: l'indirizzo esiste ma non con quel metodo (es. `GET` dove c'è solo `POST`).
 - **UTC**: l'ora "universale", senza ora legale; si usa per le scadenze.

@@ -14,9 +14,9 @@ Un passo = test + codice + capitolo di `SPIEGAZIONI.md` + un commit. Ogni passo 
 - [x] 4. Controlli della nuova cucinata · `POST /cucinata` (solo i controlli) · US06 (giorno, 0 ricette, doppioni, 404), US07 (alle/entro le, passi di 15 minuti)
 - [x] 5. Calcolo e salvataggio · `POST /cucinata` · US10 (calcolo con `piano_finto`, orario minimo, una sola transazione, la nuova sostituisce la vecchia)
 - [x] 6. Errori del calcolo · `POST /cucinata` · US10 (400 impossibile, 503 tempo scaduto), US06 (la cucinata vecchia resta com'era)
-- [ ] 7. La mia cucinata · `GET /cucinata` · US26, US10 (il piano salvato non cambia)
+- [x] 7. La mia cucinata · `GET /cucinata` · US26, US10 (il piano salvato non cambia)
 - [ ] 8. Iniziamo · `POST /cucinata/inizia` · US20
-- [ ] 9. Avanti, indietro, fine · `PATCH /cucinata/passo` · US21, US25
+- [ ] 9. Avanti, indietro, fine · `PATCH /cucinata/passo`, `POST /cucinata/fine` · US21, US25
 - [ ] 10. CORS per il frontend · `CORSMiddleware` con `allow_origins=["http://localhost:3000"]`, come `meraviglie-api` (giorno 15)
 
 ## Ordine del frontend
@@ -82,7 +82,7 @@ Come chi cucina voglio sapere a che ora devo iniziare, così mi organizzo la gio
 - [x] [API] Il backend passa all'ottimizzatore l'orario minimo di inizio: adesso (fuso `Europe/Rome`) se il giorno è oggi, 00:00 altrimenti.
 - [x] [API] Piano impossibile (anche perché dovrebbe iniziare prima dell'orario minimo) → 400 con il messaggio dell'ottimizzatore; non si salva niente.
 - [x] [API] Tempo scaduto → 503 ⚠ (il corso non ha un caso simile) con il suo messaggio, diverso da "impossibile"; non si salva niente.
-- [ ] [API] Il piano salvato non cambia: `GET /cucinata` restituisce lo stesso piano, riletto con `Piano.model_validate`.
+- [x] [API] Il piano salvato non cambia: `GET /cucinata` restituisce lo stesso piano, riletto con `Piano.model_validate`.
 - [x] [API] Nei test si usano `piano_finto`, `piano_impossibile` e `tempo_scaduto` con `app.dependency_overrides[get_ottimizzatore]`.
 - [ ] [UI] Durante il calcolo (fino a 20 s) vedo un messaggio di attesa e il pulsante è disattivato.
 - [ ] [UI] A calcolo finito vado alla schermata d'inizio del passo passo (US20): lì vedo l'ora di inizio, l'ora di fine e i minuti di forno.
@@ -109,7 +109,7 @@ Come chi cucina voglio premere "Iniziamo" e vedere solo il passo corrente, così
 Come chi cucina voglio spostarmi tra i passi, così rimedio se ho toccato per sbaglio.
 - [ ] [API] `PATCH /cucinata/passo` salva `passo_corrente`. Minore di 0 → 422 (Pydantic); oltre l'ultimo passo → 400. Cucinata non iniziata → 400.
 - [ ] [UI] Al primo passo "Indietro" è disattivato; all'ultimo "Avanti" diventa "Fine".
-- [ ] [API] "Fine" → stato `finita`. [UI] Torno alla Nuova cucinata.
+- [ ] [API] "Fine" → `POST /cucinata/fine` → stato `finita`. [UI] Torno alla Nuova cucinata.
 
 **US23 · Schermo acceso**
 Come chi cucina voglio che lo schermo non si spenga, così non devo toccarlo con le mani sporche.
@@ -125,7 +125,7 @@ Come chi cucina voglio, se chiudo l'app, ritrovarmi al passo in cui ero.
 
 **US26 · La mia cucinata**
 Come chi cucina voglio ritrovare la mia cucinata e riaprirla, così riprendo da dove ero.
-- [ ] [API] `GET /cucinata` → la mia cucinata (una sola per utente, filtrata sull'utente del token). Se non ne ho → 404. Non esiste una rotta per vedere la cucinata di un altro.
+- [x] [API] `GET /cucinata` → la mia cucinata (una sola per utente, filtrata sull'utente del token). Se non ne ho → 404. Non esiste una rotta per vedere la cucinata di un altro.
 - [x] [API] `GET /me` → `id`, `username`, `nome`, come nel corso.
 - [ ] [UI] Niente home: dopo il login sono nella Nuova cucinata. "Ciao, <nome>" compare nella schermata d'inizio del passo passo (US20).
 - [ ] [UI] Nella Nuova cucinata, se ho una cucinata `pianificata` vedo il pulsante "Vedi l'ultima cucinata" (porta alla schermata d'inizio); se è `iniziata`, "Riprendi" (porta al passo salvato). Se è `finita` o non ne ho, nessun pulsante.

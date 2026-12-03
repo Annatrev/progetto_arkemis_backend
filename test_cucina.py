@@ -403,3 +403,41 @@ def test_cucinata_tempo_scaduto():
     assert risposta.json()["detail"] == TempoScaduto.messaggio, "Il messaggio è quello dell'ottimizzatore"
     _, dopo, ricette_dopo = la_cucinata_di_anna()
     assert dopo == prima and ricette_dopo == ricette_prima, "Se il calcolo fallisce, la cucinata vecchia resta com'era"
+
+
+# ------------------------------------------------------------ US26 · la mia cucinata
+def test_la_mia_cucinata_senza_login():
+    risposta = client.get("/cucinata")
+    assert risposta.status_code == 401, "Senza token: 401. Nel def manca Depends(utente_corrente)?"
+
+
+def test_la_mia_cucinata_non_c_e():
+    risposta = client.get("/cucinata", headers=con_token(utente_nel_database()))
+    assert risposta.status_code == 404, "Marco non ha ancora una cucinata: 404"
+    assert risposta.json()["detail"] == "Non hai ancora una cucinata"
+
+
+def test_la_mia_cucinata():
+    anna_id, cucinata_nel_db, _ = la_cucinata_di_anna()
+    risposta = client.get("/cucinata", headers=con_token(anna_id))
+    assert risposta.status_code == 200
+    cucinata = risposta.json()
+    assert cucinata["giorno"] == "2026-12-06"
+    assert cucinata["stato"] == "pianificata"
+    assert cucinata["passo_corrente"] is None
+    piano = Piano.model_validate(cucinata_nel_db[0]["piano"])
+    assert cucinata["piano"] == piano.model_dump(), "Il piano è quello salvato, riletto con Piano.model_validate"
+
+
+def test_la_mia_cucinata_e_solo_mia():
+    anna_id, _, _ = la_cucinata_di_anna()
+    client.post("/cucinata", json=NUOVA, headers=con_token(utente_nel_database()))
+    risposta = client.get("/cucinata", headers=con_token(anna_id))
+    assert risposta.json()["giorno"] == "2026-12-06", "Anna vede la sua cucinata, non quella di Marco: filtro sull'utente"
+
+
+def test_la_mia_cucinata_il_piano_non_cambia():
+    marco = con_token(utente_nel_database())
+    nuova = client.post("/cucinata", json=NUOVA, headers=marco).json()
+    riletta = client.get("/cucinata", headers=marco).json()
+    assert riletta == nuova, "GET /cucinata restituisce la stessa cucinata e lo stesso piano del POST"
