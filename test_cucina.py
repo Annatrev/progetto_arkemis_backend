@@ -441,3 +441,29 @@ def test_la_mia_cucinata_il_piano_non_cambia():
     nuova = client.post("/cucinata", json=NUOVA, headers=marco).json()
     riletta = client.get("/cucinata", headers=marco).json()
     assert riletta == nuova, "GET /cucinata restituisce la stessa cucinata e lo stesso piano del POST"
+
+
+# ------------------------------------------------------------ US20 · iniziamo
+def test_inizia_senza_login():
+    risposta = client.post("/cucinata/inizia")
+    assert risposta.status_code == 401, "Senza token: 401. Nel def manca Depends(utente_corrente)?"
+
+
+def test_inizia():
+    anna_id, _, _ = la_cucinata_di_anna()
+    risposta = client.post("/cucinata/inizia", headers=con_token(anna_id))
+    assert risposta.status_code == 200
+    cucinata = risposta.json()
+    assert cucinata["stato"] == "iniziata"
+    assert cucinata["passo_corrente"] == 0, "Si parte dal primo passo del piano"
+    assert sql("SELECT stato, passo_corrente FROM cucinate WHERE utente_id = %s", (anna_id,)) == \
+        [{"stato": "iniziata", "passo_corrente": 0}], "Nel database la cucinata non è cambiata: c'è il db.commit()?"
+
+
+def test_inizia_gia_iniziata():
+    anna_id, _, _ = la_cucinata_di_anna()
+    sql("UPDATE cucinate SET stato = 'iniziata', passo_corrente = 5 WHERE utente_id = %s", (anna_id,))
+    risposta = client.post("/cucinata/inizia", headers=con_token(anna_id))
+    assert risposta.status_code == 200
+    assert risposta.json()["passo_corrente"] == 5, "Se è già iniziata, il passo non si azzera"
+    assert sql("SELECT passo_corrente FROM cucinate WHERE utente_id = %s", (anna_id,)) == [{"passo_corrente": 5}]

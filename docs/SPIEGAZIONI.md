@@ -20,6 +20,7 @@
 14. [La nuova cucinata: calcolo e salvataggio](#14-la-nuova-cucinata-calcolo-e-salvataggio)
 15. [La nuova cucinata: gli errori del calcolo](#15-la-nuova-cucinata-gli-errori-del-calcolo)
 16. [La mia cucinata: `GET /cucinata`](#16-la-mia-cucinata-get-cucinata)
+17. [Iniziamo: `POST /cucinata/inizia`](#17-iniziamo-post-cucinatainizia)
 
 Glossario veloce in fondo.
 
@@ -674,6 +675,49 @@ Il piano è una **fotografia**: lo calcoliamo una volta nel `POST` e poi lo rile
 - **`test_la_mia_cucinata_il_piano_non_cambia`**: Marco crea una cucinata e poi la richiede: la risposta del `GET` è **identica** a quella del `POST`, piano compreso (US10).
 
 **Provare a mano** (`/docs`): login come un utente, `POST /cucinata`, poi `GET /cucinata` → la stessa cucinata. Con un utente appena registrato → 404.
+
+---
+
+## 17. Iniziamo: `POST /cucinata/inizia`
+
+È il passo 8 della roadmap (US20). Quando premo "Iniziamo", la cucinata passa da `pianificata` a `iniziata` e il passo corrente diventa 0, cioè il primo passo della lista `passi` del piano (si conta da 0, promemoria 2).
+
+### La rotta
+
+```python
+@app.post("/cucinata/inizia")
+def inizia_cucinata(utente: UtenteDB = Depends(utente_corrente), db: Session = Depends(get_db)) -> Cucinata:
+    cucinata = db.scalar(select(CucinataDB).where(CucinataDB.utente_id == utente.id))
+    # se e' gia' iniziata il passo resta quello salvato
+    if cucinata.stato == "pianificata":
+        cucinata.stato = "iniziata"
+        cucinata.passo_corrente = 0
+        db.commit()
+        db.refresh(cucinata)
+    return cucinata
+```
+
+- **`@app.post("/cucinata/inizia")`**: è un'**azione** sulla cucinata, non una cucinata nuova, quindi risponde 200 (il valore normale) e non 201. Non c'è un corpo: basta il token per sapere di chi è la cucinata.
+- **La prima riga** è la stessa di `GET /cucinata`: la cucinata di chi ha il token.
+- **`if cucinata.stato == "pianificata":`**: si cambia solo se non è ancora iniziata. Se è già `iniziata` (per esempio ho chiuso l'app al passo 5 e premo di nuovo "Iniziamo"), non si tocca niente e il passo resta 5 (US20, US25).
+- **`cucinata.stato = "iniziata"` e `cucinata.passo_corrente = 0`**: per cambiare una riga del database si cambiano i campi dell'oggetto con il punto, come per un oggetto qualsiasi. SQLAlchemy si accorge da solo di cosa è cambiato.
+- **Le due modifiche vanno insieme**: nello schema c'è il `CHECK ((stato = 'pianificata') = (passo_corrente IS NULL))`. Il passo corrente c'è se e solo se la cucinata non è più `pianificata`. Con una sola delle due modifiche, il database rifiuterebbe il `commit`.
+- **`db.commit()`**: salva per sempre. È lo stesso schema di `PUT /desideri/{id}/esaudito` in Agrabah: cambio il campo e poi faccio il commit.
+- **`db.refresh(cucinata)`**: rilegge la riga dal database, come dopo ogni commit nel corso.
+- **`return cucinata`**: lo stampo `Cucinata`, lo stesso di `GET` e `POST`.
+
+### Cosa manca (deciso il 03/12)
+
+- **Senza cucinata**: `cucinata` è `None` e `cucinata.stato` dà un errore Python, quindi la risposta è un **500**. Dal frontend non succede, perché "Iniziamo" compare solo se c'è una cucinata. Il 404 lo aggiungiamo più avanti, con le stesse due righe di `GET /cucinata`.
+- **Cucinata `finita`**: non è né `pianificata` né `iniziata`, quindi la rotta la restituisce senza cambiarla. Anche questo caso dal frontend non capita: si valuta più avanti.
+
+### I test
+
+- **`test_inizia_senza_login`**: senza token → 401.
+- **`test_inizia`**: Anna preme "Iniziamo" → 200, `iniziata`, passo 0. Il test controlla anche il **database** con `sql(...)`: se mancasse il `db.commit()`, la risposta sarebbe giusta ma nel DB non cambierebbe niente.
+- **`test_inizia_gia_iniziata`**: con un `UPDATE` in SQL metto la cucinata di Anna già `iniziata` al passo 5 (come se avesse già cucinato un po'). Dopo "Iniziamo" il passo è ancora 5, sia nella risposta sia nel database.
+
+**Provare a mano** (`/docs`): login, `POST /cucinata`, poi `POST /cucinata/inizia` due volte. La prima volta lo stato cambia, la seconda non cambia niente.
 
 ---
 

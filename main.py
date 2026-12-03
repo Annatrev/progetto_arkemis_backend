@@ -196,3 +196,15 @@ def la_mia_cucinata(utente: UtenteDB = Depends(utente_corrente), db: Session = D
     if cucinata is None:
         raise HTTPException(status_code=404, detail="Non hai ancora una cucinata")
     return cucinata
+
+
+@app.post("/cucinata/inizia")
+def inizia_cucinata(utente: UtenteDB = Depends(utente_corrente), db: Session = Depends(get_db)) -> Cucinata:
+    cucinata = db.scalar(select(CucinataDB).where(CucinataDB.utente_id == utente.id))
+    # se e' gia' iniziata il passo resta quello salvato
+    if cucinata.stato == "pianificata":
+        cucinata.stato = "iniziata"
+        cucinata.passo_corrente = 0
+        db.commit()
+        db.refresh(cucinata)
+    return cucinata

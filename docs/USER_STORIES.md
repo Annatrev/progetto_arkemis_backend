@@ -15,7 +15,7 @@ Un passo = test + codice + capitolo di `SPIEGAZIONI.md` + un commit. Ogni passo 
 - [x] 5. Calcolo e salvataggio · `POST /cucinata` · US10 (calcolo con `piano_finto`, orario minimo, una sola transazione, la nuova sostituisce la vecchia)
 - [x] 6. Errori del calcolo · `POST /cucinata` · US10 (400 impossibile, 503 tempo scaduto), US06 (la cucinata vecchia resta com'era)
 - [x] 7. La mia cucinata · `GET /cucinata` · US26, US10 (il piano salvato non cambia)
-- [ ] 8. Iniziamo · `POST /cucinata/inizia` · US20
+- [x] 8. Iniziamo · `POST /cucinata/inizia` · US20
 - [ ] 9. Avanti, indietro, fine · `PATCH /cucinata/passo`, `POST /cucinata/fine` · US21, US25
 - [ ] 10. CORS per il frontend · `CORSMiddleware` con `allow_origins=["http://localhost:3000"]`, come `meraviglie-api` (giorno 15)
 
@@ -100,7 +100,7 @@ Come chi cucina voglio vedere tutti i passi in ordine prima di iniziare, così h
 **US20 · Inizio**
 Come chi cucina voglio premere "Iniziamo" e vedere solo il passo corrente, così non mi perdo.
 - [ ] [UI] Il passo passo si apre con la **schermata d'inizio**, con la stessa struttura dei passi: "Ciao, <nome>", giorno, "Devi iniziare alle <inizio>", fine, minuti di forno, pulsante "Iniziamo". Compare finché la cucinata è `pianificata`.
-- [ ] [API] `POST /cucinata/inizia` → stato `iniziata`, `passo_corrente` = 0. Se è già iniziata, il passo non si azzera.
+- [x] [API] `POST /cucinata/inizia` → stato `iniziata`, `passo_corrente` = 0. Se è già iniziata, il passo non si azzera.
 - [ ] [UI] Del passo corrente vedo: orario (inizio–fine), descrizione, ricetta o ricette, luogo, utensile, temperatura (se è il forno), durata.
 - [ ] [UI] In un passo accorpato vedo il titolo e le istruzioni di ogni ricetta.
 - [ ] [UI] Vedo il passo successivo con il suo orario (es. "Prossimo: 19:40 · Sforna l'arrosto"). È così che mi ricordo di sfornare: non ci sono popup.
