@@ -225,3 +225,14 @@ def cambia_passo(dati: Passo, utente: UtenteDB = Depends(utente_corrente), db: S
     db.commit()
     db.refresh(cucinata)
     return cucinata
+
+
+@app.post("/cucinata/fine")
+def finisci_cucinata(utente: UtenteDB = Depends(utente_corrente), db: Session = Depends(get_db)) -> Cucinata:
+    cucinata = db.scalar(select(CucinataDB).where(CucinataDB.utente_id == utente.id))
+    if cucinata.stato == "pianificata":
+        raise HTTPException(status_code=400, detail="La cucinata non è ancora iniziata")
+    cucinata.stato = "finita"
+    db.commit()
+    db.refresh(cucinata)
+    return cucinata

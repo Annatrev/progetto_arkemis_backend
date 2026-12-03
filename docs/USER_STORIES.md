@@ -16,7 +16,7 @@ Un passo = test + codice + capitolo di `SPIEGAZIONI.md` + un commit. Ogni passo 
 - [x] 6. Errori del calcolo · `POST /cucinata` · US10 (400 impossibile, 503 tempo scaduto), US06 (la cucinata vecchia resta com'era)
 - [x] 7. La mia cucinata · `GET /cucinata` · US26, US10 (il piano salvato non cambia)
 - [x] 8. Iniziamo · `POST /cucinata/inizia` · US20
-- [ ] 9. Avanti, indietro, fine · `PATCH /cucinata/passo`, `POST /cucinata/fine` · US21, US25
+- [x] 9. Avanti, indietro, fine · `PATCH /cucinata/passo`, `POST /cucinata/fine` · US21, US25
 - [ ] 10. CORS per il frontend · `CORSMiddleware` con `allow_origins=["http://localhost:3000"]`, come `meraviglie-api` (giorno 15)
 
 ## Ordine del frontend
@@ -109,7 +109,7 @@ Come chi cucina voglio premere "Iniziamo" e vedere solo il passo corrente, così
 Come chi cucina voglio spostarmi tra i passi, così rimedio se ho toccato per sbaglio.
 - [x] [API] `PATCH /cucinata/passo` salva `passo_corrente`. Minore di 0 → 422 (Pydantic); oltre l'ultimo passo → 400. Cucinata non iniziata → 400.
 - [ ] [UI] Al primo passo "Indietro" è disattivato; all'ultimo "Avanti" diventa "Fine".
-- [ ] [API] "Fine" → `POST /cucinata/fine` → stato `finita`. [UI] Torno alla Nuova cucinata.
+- [x] [API] "Fine" → `POST /cucinata/fine` → stato `finita`. [UI] Torno alla Nuova cucinata.
 
 **US23 · Schermo acceso**
 Come chi cucina voglio che lo schermo non si spenga, così non devo toccarlo con le mani sporche.

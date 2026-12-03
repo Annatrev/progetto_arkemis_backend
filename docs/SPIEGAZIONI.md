@@ -22,6 +22,7 @@
 16. [La mia cucinata: `GET /cucinata`](#16-la-mia-cucinata-get-cucinata)
 17. [Iniziamo: `POST /cucinata/inizia`](#17-iniziamo-post-cucinatainizia)
 18. [Avanti e indietro: `PATCH /cucinata/passo`](#18-avanti-e-indietro-patch-cucinatapasso)
+19. [Fine: `POST /cucinata/fine`](#19-fine-post-cucinatafine)
 
 Glossario veloce in fondo.
 
@@ -761,6 +762,10 @@ def cambia_passo(dati: Passo, utente: UtenteDB = Depends(utente_corrente), db: S
 - **`cucinata.passo_corrente = dati.passo_corrente`**, poi `commit` e `refresh`: lo stesso schema di `/inizia`.
 - Avanti e indietro sono **la stessa rotta**: il backend non sa se il passo è cresciuto o diminuito, salva il numero e basta. Il frontend decide quale numero mandare.
 
+### Chi fa cosa
+
+I pulsanti "Avanti" e "Indietro" sono **frontend**: calcolano il numero nuovo (passo corrente +1 o −1) e lo mandano con la PATCH. Il backend controlla il numero e lo salva. In `dati.passo_corrente` c'è il numero nuovo; `cucinata.passo_corrente = dati.passo_corrente` lo cambia e il `commit` lo salva. Il "Prossimo: …" di US20 non si salva: il frontend lo legge da `piano.passi[passo_corrente + 1]`.
+
 ### I test
 
 Un aiutante, `anna_ha_iniziato()`, mette con un `UPDATE` la cucinata di esempio di Anna `iniziata` al passo 0 e restituisce quanti passi ha il piano.
@@ -773,6 +778,34 @@ Un aiutante, `anna_ha_iniziato()`, mette con un `UPDATE` la cucinata di esempio 
 - **`test_passo_cucinata_non_iniziata`**: cucinata ancora pianificata → 400 "La cucinata non è ancora iniziata".
 
 **Provare a mano** (`/docs`): `POST /cucinata`, `POST /cucinata/inizia`, poi `PATCH /cucinata/passo` con `{"passo_corrente": 2}`, poi `GET /cucinata`.
+
+---
+
+## 19. Fine: `POST /cucinata/fine`
+
+È la seconda metà del passo 9 (US21). Il pulsante "Fine" compare al posto di "Avanti" sull'ultimo passo: la cucinata diventa `finita` e il frontend torna alla Nuova cucinata.
+
+```python
+@app.post("/cucinata/fine")
+def finisci_cucinata(utente: UtenteDB = Depends(utente_corrente), db: Session = Depends(get_db)) -> Cucinata:
+    cucinata = db.scalar(select(CucinataDB).where(CucinataDB.utente_id == utente.id))
+    if cucinata.stato == "pianificata":
+        raise HTTPException(status_code=400, detail="La cucinata non è ancora iniziata")
+    cucinata.stato = "finita"
+    db.commit()
+    db.refresh(cucinata)
+    return cucinata
+```
+
+- **POST senza corpo**, come `/inizia`: è un'azione e basta il token per sapere di chi è la cucinata.
+- **Il controllo su `pianificata` qui è obbligatorio**: il `CHECK` dello schema vuole il passo corrente su ogni cucinata non pianificata. Una cucinata pianificata ha il passo vuoto: se diventasse `finita`, il database rifiuterebbe il `commit` e la risposta sarebbe un 500. Con il controllo diventa un 400 chiaro.
+- **Il passo non si tocca**: resta quello dov'ero (di solito l'ultimo).
+- Non controlliamo di essere all'ultimo passo: il pulsante "Fine" compare solo lì.
+- Dopo "Fine", `GET /cucinata` restituisce la cucinata con `stato: "finita"`, e il frontend non mostra né "Riprendi" né "Vedi l'ultima cucinata" (US26).
+
+**I test**: senza login → 401; Anna arriva all'ultimo passo e preme "Fine" → `finita`, il passo resta l'ultimo, anche nel database; cucinata ancora pianificata → 400 e lo stato non cambia.
+
+**Provare a mano**: dopo le prove del capitolo 18, `POST /cucinata/fine` senza corpo, poi `GET /cucinata`.
 
 ---
 

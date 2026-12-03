@@ -521,3 +521,29 @@ def test_passo_cucinata_non_iniziata():
     risposta = client.patch("/cucinata/passo", json={"passo_corrente": 1}, headers=con_token(anna_id))
     assert risposta.status_code == 400, "La cucinata è ancora pianificata: prima si preme Iniziamo"
     assert risposta.json()["detail"] == "La cucinata non è ancora iniziata"
+
+
+# ------------------------------------------------------------ US21 · fine
+def test_fine_senza_login():
+    risposta = client.post("/cucinata/fine")
+    assert risposta.status_code == 401, "Senza token: 401. Nel def manca Depends(utente_corrente)?"
+
+
+def test_fine():
+    anna_id, quanti = anna_ha_iniziato()
+    anna = con_token(anna_id)
+    client.patch("/cucinata/passo", json={"passo_corrente": quanti - 1}, headers=anna)
+    risposta = client.post("/cucinata/fine", headers=anna)
+    assert risposta.status_code == 200
+    assert risposta.json()["stato"] == "finita"
+    assert risposta.json()["passo_corrente"] == quanti - 1, "Il passo resta quello dove ero"
+    assert sql("SELECT stato FROM cucinate WHERE utente_id = %s", (anna_id,)) == [{"stato": "finita"}], \
+        "Nel database la cucinata non è cambiata: c'è il db.commit()?"
+
+
+def test_fine_cucinata_non_iniziata():
+    anna_id, _, _ = la_cucinata_di_anna()
+    risposta = client.post("/cucinata/fine", headers=con_token(anna_id))
+    assert risposta.status_code == 400, "La cucinata è ancora pianificata: non può finire"
+    assert risposta.json()["detail"] == "La cucinata non è ancora iniziata"
+    assert sql("SELECT stato FROM cucinate WHERE utente_id = %s", (anna_id,)) == [{"stato": "pianificata"}]
