@@ -1,6 +1,6 @@
 # DECISIONI E STATO DEL PROGETTO
 > Da leggere per primo in ogni chat nuova del progetto. Aggiornato 01/12/2026.
-> Dettagli: `OTTIMIZZATORE.md` (regole e contratto dell'ottimizzatore), `DATABASE.md` (schema), `PRESENTAZIONE.md` (traccia per la demo, da tenere aggiornata), `schema.sql`, `USER_STORIES.md`, `RICETTE_REVISIONE.md`, `ricette.json`.
+> Dettagli: `OTTIMIZZATORE.md` (regole e contratto dell'ottimizzatore), `DATABASE.md` (schema), `PRESENTAZIONE.md` (traccia per la demo, da tenere aggiornata), `SPIEGAZIONI.md` (il codice spiegato passo passo, per capitoli), `schema.sql`, `USER_STORIES.md`, `RICETTE_REVISIONE.md`, `ricette.json`.
 
 ## Riferimento
 Per ogni scelta di progetto il riferimento è il repository del corso: https://github.com/davelista/corso-coding-arkemis (struttura, convenzioni SQL, backend `main.py` / `database.py` / `modelli.py` / `sicurezza.py` / `test_*.py`, frontend Next.js + Tailwind + shadcn, ESLint/Prettier, Ruff, GitHub Actions).
@@ -33,6 +33,8 @@ Per ogni scelta di progetto il riferimento è il repository del corso: https://g
 - Contratto backend–ottimizzatore: `ottimizzatore/contratto.py` (v1). Non ripete i controlli dello schema (una regola, un posto solo); controlla solo ricette doppie e utensili mancanti.
 - Test dell'ottimizzatore: con ricette prese da `ricette.json`; i casi scritti a mano vanno controllati contro le regole dello schema (nota in `ottimizzatore/README.md`).
 - Tutte le regole e il contratto dell'ottimizzatore, con la tabella "chi fa cosa": `OTTIMIZZATORE.md`.
+- Frontend (02/12): niente home; ordine Registrazione e Login → Nuova cucinata → Passo passo (che si apre con la schermata d'inizio: "Ciao, <nome>", inizio, fine, forno, "Iniziamo") → Elenco dei passi (US11) se avanza tempo. Dettagli in `USER_STORIES.md`, "Ordine del frontend".
+- Codici HTTP come nel corso (02/12): **422** solo quando rifiuta Pydantic; **400** quando il controllo è scritto nella rotta (giorno nel passato, ricetta doppia, orario non a passi di 15 min), come «desideri» in Agrabah. Token di 18 ore.
 
 ## Database (schema v0.3, provato su Postgres 16 da Claude AI e su PostgreSQL 18 in locale, solo struttura)
 - 6 entità + 2 ponte: utenti, ricette, ingredienti, ricette_ingredienti, utensili, passaggi, cucinate, cucinate_ricette.
@@ -41,10 +43,11 @@ Per ogni scelta di progetto il riferimento è il repository del corso: https://g
 - Forno: temperature a multipli di 5; intervallo nel seed = GZ −15 / +10; teglie insieme alla temperatura a metà dell'intervallo comune.
 - Regola del fuoco **senza colonne nuove**: una pentola resta sul fuoco fino al passaggio successivo che la usa; se nessun passaggio successivo la usa, lascia il fuoco alla fine del suo ultimo passaggio al fornello (il seed non va corretto).
 
-## Ricette (seed)
+## Ricette (caricate con `carica_ricette.py`)
 - 21 ricette (16 da Giallo Zafferano + petto di pollo in padella + arrosto di vitello al forno (da GZ, senza patate) + 3 veloci: sorrentina con gnocchi del supermercato, pasta al pesto pronto, pasta al pomodoro con sugo pronto) → `ricette.json` (209 passaggi, caricato con successo nello schema v0.3). Patate al forno modificate: crude in forno, 180–220 °C, 60 min + `RICETTE_REVISIONE.md` con i valori ricavati in corsivo.
 - Regole: nomi generici degli ingredienti (tuorli separati dalle uova, "pasta sfoglia rotonda"); brodo pronto (dado Star, 10 min nel pentolino); zafferano in bustina; primi e secondi per 4, torte intere con le porzioni reali; unità senza "q.b.".
-- Il seed si carica con `psql -f schema.sql` + `python seed.py` (da scrivere), che legge il JSON e ignora i campi che iniziano con `_`.
+- Si caricano con `psql -f schema.sql` + `python carica_ricette.py`, che legge il JSON, lo controlla con Pydantic e ignora i campi che iniziano con `_`. Nome scelto il 02/12: "seed" non è usato nel corso.
+- Tolto il campo `fonte` da `ricette.json` (02/12): non serve all'app; i link restano in `RICETTE_REVISIONE.md`.
 - Da correggere: le attese dei passaggi delle nocciole nella vellutata (la zuppa può aspettare più di un'ora dopo essere stata frullata).
 
 ## Struttura dei repository
@@ -55,18 +58,18 @@ Backend (codice nella cartella principale):
 <repo-backend>/
   CLAUDE.md
   db/        schema.sql · ricette.json · cucinata_esempio.sql
-  docs/      DECISIONI.md · DATABASE.md · OTTIMIZZATORE.md · PRESENTAZIONE.md · USER_STORIES.md · FEEDBACK_USER_STORIES.md · RICETTE_REVISIONE.md
-  main.py · database.py · modelli.py · sicurezza.py · seed.py · ottimizzatore/ · test_*.py
+  docs/      DECISIONI.md · DATABASE.md · OTTIMIZZATORE.md · PRESENTAZIONE.md · SPIEGAZIONI.md · USER_STORIES.md · FEEDBACK_USER_STORIES.md · RICETTE_REVISIONE.md
+  main.py · database.py · modelli.py · sicurezza.py · carica_ricette.py · ottimizzatore/ · test_*.py
   requirements.txt · .env.example · .gitignore · .github/workflows/controlli.yml (cartella: .)
 ```
 `ottimizzatore/` contiene `contratto.py`, `vincoli_cucina.py`, `parametri.py`, `calcolo.py`, `modello.py`, `piano.py`, `verifica.py`, `finto.py` + `piano_esempio.json`, `README.md` (mappa in `OTTIMIZZATORE.md`, sezione 6). Test: `test_ottimizzatore.py` nella cartella principale.
 
 Frontend: solo il progetto Next.js, con un suo `CLAUDE.md` che rimanda al repo del backend.
 
-Database `cucina`, test su `cucina_test` (rifatto da schema + seed + cucinata di esempio), nome letto dalla variabile `CUCINA_DB` come `AGRABAH_DB` nel corso.
+Database `cucina`, test su `cucina_test` (rifatto prima di ogni test da schema + `carica_ricette` + cucinata di esempio, come in Agrabah), nome letto dalla variabile `CUCINA_DB` come `AGRABAH_DB` nel corso.
 
 ## Cucinata di esempio (dati di test per ogni fase: DB, ottimizzatore, backend, demo)
-File `cucinata_esempio.sql` (richiede schema + seed). Utente `anna`, giorno 06/12/2026:
+File `cucinata_esempio.sql` (richiede schema + ricette caricate). Utente `anna`, giorno 06/12/2026:
 
 | Ricetta | Prontezza |
 |---|---|
@@ -98,9 +101,13 @@ Cosa prova: 4 teglie con intervallo comune 185–190 °C ma limite 3, e cotture 
 - [x] Struttura della cartella `ottimizzatore/` e lavoro in parallelo → `OTTIMIZZATORE.md` sezioni 6–7 (proposta applicata nel codice, da confermare)
 - [x] Ottimizzatore scritto e testato (01/12): 50 test, demo 155 min di forno, inizio 16:37, ottimo dimostrato; `cucinata_esempio.sql` con il piano vero
 - [ ] Da confermare: impegno di "Spegni il forno" (ora `esclusivo`)
-- [ ] Creare i DB `cucina` e `cucina_test`; riprovare su PostgreSQL 18 con seed e cucinata di esempio quando c'è `seed.py`
-- [ ] Backend + API (con `piano_finto` nei test), `seed.py`
+- [x] DB `cucina` e `cucina_test` creati; `carica_ricette.py` + test sulle ricette in `test_cucina.py` (02/12, PostgreSQL 18)
+- [x] Registrazione, login, `GET /me`, `GET /ricette` (02/12)
+- [x] `POST /cucinata` con controlli, calcolo ed errori (02/12); `GET /cucinata` (03/12, 404 "Non hai ancora una cucinata"); `POST /cucinata/inizia`, `PATCH /cucinata/passo`, `POST /cucinata/fine`, CORS per `http://localhost:3000` come al giorno 15 (03/12)
+- [x] Backend + API (con `piano_finto` nei test): roadmap di `USER_STORIES.md` completata il 03/12
 
 ## Questioni aperte
 - Come assicurarsi di togliere le cose dal fuoco/forno quando sono pronte: proposta del riquadro "In corso" (sopra), da confermare col frontend.
-- Codici HTTP degli errori del calcolo (piano impossibile, tempo scaduto): con le API.
+- Rotta "Fine" (03/12): una rotta a parte, `POST /cucinata/fine`, come `/inizia`. Gli errori per `/inizia`, `/passo` e `/fine` senza cucinata (ora 500) e su una cucinata `finita` si valutano più avanti: dal frontend non capitano.
+- Fuso orario (03/12): per ora `prepara_problema` usa l'ora del computer (`datetime.now()`, `date.today()`); in locale è già Europe/Rome. Da rivedere se si va online.
+- Codici HTTP degli errori del calcolo: fatti 400 (piano impossibile) e 503 (tempo scaduto) il 02/12; il 503 è da confermare col docente (il corso non ha un caso simile).

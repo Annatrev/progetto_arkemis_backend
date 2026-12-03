@@ -1,5 +1,5 @@
 {
-  "_nota": "Generato da genera_ricette.py. I campi che iniziano con _ (_stimati, _nota) servono alla revisione e il seed li ignora. L'ordine dei passaggi è la loro posizione nell'elenco.",
+  "_nota": "Generato da genera_ricette.py. I campi che iniziano con _ (_stimati, _nota) servono alla revisione e carica_ricette.py li ignora. L'ordine dei passaggi è la loro posizione nell'elenco.",
   "utensili": [
     {
       "tipo": "pentola grande",
@@ -22,7 +22,6 @@
     {
       "nome": "Polenta",
       "porzioni_base": 4,
-      "fonte": "https://ricette.giallozafferano.it/Polenta.html",
       "ingredienti": [
         {
           "nome": "farina di mais",
@@ -96,7 +95,6 @@
     {
       "nome": "Arrosto in padella",
       "porzioni_base": 4,
-      "fonte": "https://ricette.giallozafferano.it/Arrosto-in-padella.html",
       "_nota": "GZ è per 6: quantità ridotte a 4 (×2/3), durate invariate.",
       "ingredienti": [
         {
@@ -384,7 +382,6 @@
     {
       "nome": "Torta salata di zucchine e ricotta",
       "porzioni_base": 6,
-      "fonte": "https://ricette.giallozafferano.it/Torta-salata-di-zucchine-e-ricotta.html",
       "_nota": "Torta intera (6 porzioni GZ).",
       "ingredienti": [
         {
@@ -640,7 +637,6 @@
     {
       "nome": "Torta salata di zucca",
       "porzioni_base": 6,
-      "fonte": "https://ricette.giallozafferano.it/Torta-salata-di-zucca.html",
       "_nota": "Torta intera (6 porzioni GZ).",
       "ingredienti": [
         {
@@ -880,7 +876,6 @@
     {
       "nome": "Torta della nonna",
       "porzioni_base": 10,
-      "fonte": "https://ricette.giallozafferano.it/Torta-della-nonna.html",
       "_nota": "Torta intera (10 porzioni GZ). GZ indica 40 min nel testo e 50 nella scheda: ho usato 40.",
       "ingredienti": [
         {
@@ -1161,7 +1156,6 @@
     {
       "nome": "Torta rustica di mele",
       "porzioni_base": 8,
-      "fonte": "https://ricette.giallozafferano.it/Torta-rustica-di-mele.html",
       "_nota": "Torta intera (8 porzioni GZ).",
       "ingredienti": [
         {
@@ -1391,7 +1385,6 @@
     {
       "nome": "Risotto alla zucca",
       "porzioni_base": 4,
-      "fonte": "https://ricette.giallozafferano.it/Risotto-alla-zucca.html",
       "ingredienti": [
         {
           "nome": "riso",
@@ -1603,7 +1596,6 @@
     {
       "nome": "Gnocchi di patate",
       "porzioni_base": 4,
-      "fonte": "https://ricette.giallozafferano.it/Gnocchi-di-patate.html",
       "_nota": "Versione con uova. GZ non indica un condimento.",
       "ingredienti": [
         {
@@ -1776,7 +1768,6 @@
     {
       "nome": "Patate al forno",
       "porzioni_base": 4,
-      "fonte": "https://ricette.giallozafferano.it/Patate-al-forno.html",
       "_nota": "Modificata: niente sbollentatura, le patate vanno crude in forno. Durata presa dall'arrosto con patate di GZ (patate crude a tocchetti: 20 + 40-45 min a 200 °C).",
       "ingredienti": [
         {
@@ -1934,7 +1925,6 @@
     {
       "nome": "Arrosto di vitello al forno",
       "porzioni_base": 4,
-      "fonte": "https://ricette.giallozafferano.it/Arrosto-di-vitello-al-forno-con-patate.html",
       "_nota": "Da GZ (arrosto con patate, per 6): ridotto a 4 e senza patate, che sono la ricetta Patate al forno.",
       "ingredienti": [
         {
@@ -2133,7 +2123,6 @@
     {
       "nome": "Bavette al pesto",
       "porzioni_base": 4,
-      "fonte": "https://ricette.giallozafferano.it/Bavette-al-pesto.html",
       "_nota": "Il pesto viene prima dell'acqua: con l'ordine rigido non si fanno insieme.",
       "ingredienti": [
         {
@@ -2295,7 +2284,6 @@
     {
       "nome": "Spaghetti alla carbonara",
       "porzioni_base": 4,
-      "fonte": "https://ricette.giallozafferano.it/Spaghetti-alla-Carbonara.html",
       "_nota": "Mantecatura nella padella del guanciale invece che in un tegame a parte.",
       "ingredienti": [
         {
@@ -2441,7 +2429,6 @@
     {
       "nome": "Vellutata di zucca",
       "porzioni_base": 4,
-      "fonte": "https://ricette.giallozafferano.it/Vellutata-di-zucca.html",
       "ingredienti": [
         {
           "nome": "zucca",
@@ -2668,7 +2655,6 @@
     {
       "nome": "Risotto allo zafferano",
       "porzioni_base": 4,
-      "fonte": "https://ricette.giallozafferano.it/Risotto-allo-Zafferano.html",
       "_nota": "Zafferano in bustina sciolto nel brodo, niente infusione di 6 ore. Tutto nel tegame (GZ usa padella + tegame).",
       "ingredienti": [
         {
@@ -2853,7 +2839,6 @@
     {
       "nome": "Riso alla cantonese",
       "porzioni_base": 4,
-      "fonte": "https://ricette.giallozafferano.it/Riso-alla-cantonese.html",
       "_nota": "Wok → padella. Riso e piselli nel pentolino.",
       "ingredienti": [
         {
@@ -3086,7 +3071,6 @@
     {
       "nome": "Pasta zucca e salsiccia",
       "porzioni_base": 4,
-      "fonte": "https://ricette.giallozafferano.it/Pasta-zucca-e-salsiccia.html",
       "ingredienti": [
         {
           "nome": "tortiglioni",
@@ -3302,7 +3286,6 @@
     {
       "nome": "Gnocchi alla sorrentina",
       "porzioni_base": 4,
-      "fonte": "https://ricette.giallozafferano.it/Gnocchi-alla-sorrentina.html",
       "_nota": "Gnocchi fatti in casa dentro la ricetta. Il sugo viene prima delle patate (ordine rigido).",
       "ingredienti": [
         {
@@ -3567,7 +3550,6 @@
     {
       "nome": "Gnocchi alla sorrentina veloci",
       "porzioni_base": 4,
-      "fonte": "https://ricette.giallozafferano.it/Gnocchi-alla-sorrentina.html",
       "_nota": "Variante della sorrentina con gli gnocchi del supermercato.",
       "ingredienti": [
         {
@@ -3758,7 +3740,6 @@
     {
       "nome": "Pasta al pesto veloce",
       "porzioni_base": 4,
-      "fonte": "https://ricette.giallozafferano.it/Bavette-al-pesto.html",
       "_nota": "Variante delle bavette al pesto con il pesto pronto.",
       "ingredienti": [
         {
@@ -3836,7 +3817,6 @@
     {
       "nome": "Pasta al pomodoro veloce",
       "porzioni_base": 4,
-      "fonte": null,
       "_nota": "Ricetta base con il sugo pronto. La padella resta sul fuoco basso mentre cuoce la pasta.",
       "ingredienti": [
         {
@@ -3935,7 +3915,6 @@
     {
       "nome": "Petto di pollo in padella",
       "porzioni_base": 4,
-      "fonte": "https://ricette.giallozafferano.it/Petto-di-pollo-in-padella.html",
       "ingredienti": [
         {
           "nome": "petto di pollo",

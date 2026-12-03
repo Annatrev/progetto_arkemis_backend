@@ -1,5 +1,5 @@
 # Organizzatore di giornate in cucina
-> Traccia per la presentazione · aggiornata al 01/12/2026 · si aggiorna man mano che il progetto avanza.
+> Traccia per la presentazione · aggiornata al 03/12/2026 · si aggiorna man mano che il progetto avanza.
 
 ## Il progetto in breve
 Una web app per chi organizza una **giornata di cucina**: i pasti del giorno più le preparazioni per la settimana.
@@ -146,6 +146,29 @@ flowchart LR
 - Oppure un **errore**: "piano impossibile" (gli orari non ci stanno) o "tempo scaduto" (calcolo troppo lungo).
 
 Il backend salva tutto, così com'è, nella colonna `piano` della cucinata.
+
+---
+
+## La cucinata salvata e il passo passo (scelta tecnica)
+
+**La scelta.** La cucinata dell'utente resta **salvata nel database**, e insieme a lei il **passo a cui è arrivato** (`passo_corrente`). Il frontend non tiene niente in memoria: ogni volta chiede al backend.
+
+**Perché.** In cucina si chiude l'app di continuo: le mani sono sporche, il telefono si blocca, si passa al tablet. Se il passo corrente fosse solo nel browser, riaprendo l'app si ripartirebbe dal primo passo, a metà cena. Salvandolo nel backend, alla riapertura (anche da un altro dispositivo) il pulsante **"Riprendi"** riporta esattamente al passo dov'eri.
+
+```mermaid
+stateDiagram-v2
+    [*] --> pianificata: POST /cucinata (calcola e salva il piano)
+    pianificata --> iniziata: "Iniziamo" · POST /cucinata/inizia (passo 0)
+    iniziata --> iniziata: "Avanti" / "Indietro" · PATCH /cucinata/passo (salva il passo)
+    iniziata --> finita: "Fine" · POST /cucinata/fine
+```
+
+- **Una sola cucinata per utente**: la nuova sostituisce la vecchia. Basta `GET /cucinata` per ritrovarla, senza elenchi né cronologia.
+- **Il piano non si ricalcola**: è la fotografia salvata al momento del calcolo, quindi il passo 12 resta lo stesso passo 12 anche il giorno dopo.
+- **Il passo si salva a ogni "Avanti" e "Indietro"**. Il backend controlla che il numero sia valido (non negativo, non oltre l'ultimo passo, solo a cucinata iniziata).
+- **Lo stato** (`pianificata`, `iniziata`, `finita`) decide cosa vede l'utente: "Vedi l'ultima cucinata", "Riprendi" o niente.
+- **Il database fa da garante**: un `CHECK` dello schema impedisce che una cucinata non iniziata abbia un passo corrente, o che una iniziata non ce l'abbia.
+- **Privacy**: ognuno vede e muove solo la sua cucinata. Ogni rotta filtra sull'utente del token e nessuna riceve l'id di una cucinata.
 
 ---
 

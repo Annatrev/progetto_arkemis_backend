@@ -114,8 +114,8 @@ Regole, obiettivo, vincoli fissi, parametri e ipotesi accettate sono in **`OTTIM
 
 ## Cosa il database NON garantisce (test o codice)
 
-- `ordine` senza buchi (1, 2, 4) → **test sul seed**
-- test sul seed (sul DB `cucina_test`, dopo il seed): `ordine` senza buchi; attesa vuota solo sull'ultimo passaggio di una ricetta; cotture in forno con attesa 0; ogni cottura in forno preceduta da "Inforna"; ingredienti delle azioni presenti nella ricetta. "Inforna" serve all'ottimizzatore per infornare a riscaldamento finito → **test sul seed**
+- `ordine` senza buchi (1, 2, 4) → **test sulle ricette caricate** (`test_cucina.py`)
+- test sulle ricette caricate (`test_cucina.py`, su `cucina_test`): `ordine` senza buchi; attesa vuota solo sull'ultimo passaggio di una ricetta; cotture in forno con attesa 0; ogni cottura in forno preceduta da "Inforna"; ingredienti delle azioni presenti nella ricetta. "Inforna" serve all'ottimizzatore per infornare a riscaldamento finito → **test sulle ricette caricate** (`test_cucina.py`)
 - una cucinata ha almeno una ricetta → backend
 - ognuno vede solo la sua cucinata → filtro sull'utente del token in ogni query
 - `passo_corrente` dentro la lunghezza del piano e forma del JSON → Pydantic (`Piano` in `ottimizzatore/contratto.py`)
@@ -124,7 +124,7 @@ Regole, obiettivo, vincoli fissi, parametri e ipotesi accettate sono in **`OTTIM
 
 1. Il piano **non deve dipendere dal seed**: salvare i testi completi (descrizione, ricetta, orari), non solo gli id dei passaggi. Deciso: si salva `piano.model_dump()` (forma in `OTTIMIZZATORE.md`, sezione 5).
 2. Quando si potranno creare ricette (fase 2), decidere se limitare l'ampiezza dell'intervallo di temperatura: la durata resta fissa.
-3. Test sul seed (sul DB `cucina_test`, dopo il seed): `ordine` senza buchi; attesa vuota solo sull'ultimo passaggio di una ricetta; cotture in forno con attesa 0; ogni cottura in forno preceduta da "Inforna"; ingredienti delle azioni presenti nella ricetta.
+3. Test sulle ricette caricate (`test_cucina.py`, fatti il 02/12): `ordine` senza buchi; attesa vuota solo sull'ultimo passaggio di una ricetta; cotture in forno con attesa 0; ogni cottura in forno preceduta da "Inforna"; ingredienti delle azioni presenti nella ricetta.
 4. Valori fissi: confermare col docente CHECK + `Literal`.
 5. Backend: nei modelli Pydantic `ricette_ingredienti.quantita` (NUMERIC) va dichiarata `Decimal`, non `float`.
 6. Backend: controllare che `passo_corrente` (indice nella lista `passi` del piano, da 0) non superi il numero di passi.

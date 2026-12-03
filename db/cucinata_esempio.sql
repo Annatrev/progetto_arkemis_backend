@@ -1,6 +1,6 @@
 -- ============================================================
 --  CUCINATA DI ESEMPIO · i dati di test usati in ogni fase del progetto
---  Richiede schema.sql + seed delle ricette già caricati.
+--  Richiede schema.sql + ricette già caricate (python carica_ricette.py).
 --
 --      psql -d cucina -f db/cucinata_esempio.sql
 --
