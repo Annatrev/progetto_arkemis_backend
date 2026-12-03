@@ -107,7 +107,7 @@ Come chi cucina voglio premere "Iniziamo" e vedere solo il passo corrente, così
 
 **US21 · Avanti e indietro**
 Come chi cucina voglio spostarmi tra i passi, così rimedio se ho toccato per sbaglio.
-- [ ] [API] `PATCH /cucinata/passo` salva `passo_corrente`. Minore di 0 → 422 (Pydantic); oltre l'ultimo passo → 400. Cucinata non iniziata → 400.
+- [x] [API] `PATCH /cucinata/passo` salva `passo_corrente`. Minore di 0 → 422 (Pydantic); oltre l'ultimo passo → 400. Cucinata non iniziata → 400.
 - [ ] [UI] Al primo passo "Indietro" è disattivato; all'ultimo "Avanti" diventa "Fine".
 - [ ] [API] "Fine" → `POST /cucinata/fine` → stato `finita`. [UI] Torno alla Nuova cucinata.
 
@@ -118,7 +118,7 @@ Come chi cucina voglio che lo schermo non si spenga, così non devo toccarlo con
 
 **US25 · Ripresa**
 Come chi cucina voglio, se chiudo l'app, ritrovarmi al passo in cui ero.
-- [ ] [API] `passo_corrente` viene salvato a ogni avanti e indietro.
+- [x] [API] `passo_corrente` viene salvato a ogni avanti e indietro.
 - [ ] [UI] Riaprendo l'app (anche da un altro dispositivo) e premendo "Riprendi" torno al passo salvato.
 
 ## Attività 6 · Ritrovare la cucinata

@@ -130,6 +130,7 @@ Tutti i corpi sono **JSON**. Gli errori hanno sempre la forma `{"detail": ...}`:
 | `POST /cucinata` | vedi sotto | 201 la **Cucinata** | 400 · 404 · 503 · 422 · 401 |
 | `GET /cucinata` | – | 200 la **Cucinata** (la mia, la stessa forma del `POST`) | 404 "Non hai ancora una cucinata" · 401 |
 | `POST /cucinata/inizia` | – | 200 la **Cucinata** con `stato: "iniziata"` e `passo_corrente: 0`; se era già iniziata, il passo resta quello salvato | 401 |
+| `PATCH /cucinata/passo` | `{"passo_corrente": 3}` (da 0) | 200 la **Cucinata** con il passo salvato | 400 "La cucinata non è ancora iniziata" · 400 "Questo passo non esiste" · 422 se negativo · 401 |
 
 Lo username non distingue maiuscole e minuscole: viene salvato in minuscolo.
 
@@ -162,7 +163,6 @@ Se il calcolo fallisce, la cucinata vecchia resta com'era.
 
 | Rotta | Corpo | Risposta giusta | Errori |
 |---|---|---|---|
-| `PATCH /cucinata/passo` | il nuovo numero del passo | 200 la Cucinata | 400 oltre l'ultimo passo o cucinata non iniziata · 422 se negativo |
 | `POST /cucinata/fine` | – | la Cucinata con `stato: "finita"` | |
 
 I messaggi esatti di queste rotte verranno aggiunti qui quando sono pronte.

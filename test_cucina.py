@@ -467,3 +467,57 @@ def test_inizia_gia_iniziata():
     assert risposta.status_code == 200
     assert risposta.json()["passo_corrente"] == 5, "Se è già iniziata, il passo non si azzera"
     assert sql("SELECT passo_corrente FROM cucinate WHERE utente_id = %s", (anna_id,)) == [{"passo_corrente": 5}]
+
+
+# ------------------------------------------------------------ US21 e US25 · avanti e indietro
+def anna_ha_iniziato():
+    # la cucinata di esempio di anna, gia' iniziata al primo passo
+    anna_id, cucinata, _ = la_cucinata_di_anna()
+    sql("UPDATE cucinate SET stato = 'iniziata', passo_corrente = 0 WHERE utente_id = %s", (anna_id,))
+    return anna_id, len(cucinata[0]["piano"]["passi"])
+
+
+def test_passo_senza_login():
+    risposta = client.patch("/cucinata/passo", json={"passo_corrente": 1})
+    assert risposta.status_code == 401, "Senza token: 401. Nel def manca Depends(utente_corrente)?"
+
+
+def test_passo_avanti_e_indietro():
+    anna_id, _ = anna_ha_iniziato()
+    anna = con_token(anna_id)
+    risposta = client.patch("/cucinata/passo", json={"passo_corrente": 3}, headers=anna)
+    assert risposta.status_code == 200
+    assert risposta.json()["passo_corrente"] == 3
+    assert sql("SELECT passo_corrente FROM cucinate WHERE utente_id = %s", (anna_id,)) == [{"passo_corrente": 3}], \
+        "Nel database il passo non è cambiato: c'è il db.commit()?"
+    risposta = client.patch("/cucinata/passo", json={"passo_corrente": 2}, headers=anna)
+    assert risposta.json()["passo_corrente"] == 2, "Si può anche tornare indietro"
+    assert client.get("/cucinata", headers=anna).json()["passo_corrente"] == 2, \
+        "Riaprendo l'app ritrovo il passo salvato"
+
+
+def test_passo_ultimo():
+    anna_id, quanti = anna_ha_iniziato()
+    risposta = client.patch("/cucinata/passo", json={"passo_corrente": quanti - 1}, headers=con_token(anna_id))
+    assert risposta.status_code == 200, "L'ultimo passo è il numero di passi meno 1: si conta da 0"
+
+
+def test_passo_oltre_l_ultimo():
+    anna_id, quanti = anna_ha_iniziato()
+    risposta = client.patch("/cucinata/passo", json={"passo_corrente": quanti}, headers=con_token(anna_id))
+    assert risposta.status_code == 400, "Oltre l'ultimo passo: 400"
+    assert risposta.json()["detail"] == "Questo passo non esiste"
+    assert sql("SELECT passo_corrente FROM cucinate WHERE utente_id = %s", (anna_id,)) == [{"passo_corrente": 0}]
+
+
+def test_passo_negativo():
+    anna_id, _ = anna_ha_iniziato()
+    risposta = client.patch("/cucinata/passo", json={"passo_corrente": -1}, headers=con_token(anna_id))
+    assert risposta.status_code == 422, "Il passo non può essere negativo: Field(ge=0)"
+
+
+def test_passo_cucinata_non_iniziata():
+    anna_id, _, _ = la_cucinata_di_anna()
+    risposta = client.patch("/cucinata/passo", json={"passo_corrente": 1}, headers=con_token(anna_id))
+    assert risposta.status_code == 400, "La cucinata è ancora pianificata: prima si preme Iniziamo"
+    assert risposta.json()["detail"] == "La cucinata non è ancora iniziata"

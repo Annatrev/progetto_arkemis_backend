@@ -21,6 +21,7 @@
 15. [La nuova cucinata: gli errori del calcolo](#15-la-nuova-cucinata-gli-errori-del-calcolo)
 16. [La mia cucinata: `GET /cucinata`](#16-la-mia-cucinata-get-cucinata)
 17. [Iniziamo: `POST /cucinata/inizia`](#17-iniziamo-post-cucinatainizia)
+18. [Avanti e indietro: `PATCH /cucinata/passo`](#18-avanti-e-indietro-patch-cucinatapasso)
 
 Glossario veloce in fondo.
 
@@ -721,6 +722,60 @@ def inizia_cucinata(utente: UtenteDB = Depends(utente_corrente), db: Session = D
 
 ---
 
+## 18. Avanti e indietro: `PATCH /cucinata/passo`
+
+È la prima metà del passo 9 della roadmap (US21, US25). A ogni "Avanti" o "Indietro" il frontend manda il numero del nuovo passo e il backend lo salva. Così, riaprendo l'app, "Riprendi" porta al passo giusto, anche da un altro dispositivo. È una delle scelte tecniche del progetto (`PRESENTAZIONE.md`, "La cucinata salvata e il passo passo").
+
+### Lo stampo
+
+```python
+class Passo(BaseModel):
+    passo_corrente: int = Field(ge=0)
+```
+
+- Il corpo della richiesta è `{"passo_corrente": 3}`.
+- **`Field(ge=0)`**: "maggiore o uguale a 0" (*greater or equal*), come `Field(ge=0)` per il valore dei tesori in Agrabah. Un numero negativo lo rifiuta Pydantic con un **422**, prima che la rotta parta.
+
+### La rotta
+
+```python
+@app.patch("/cucinata/passo")
+def cambia_passo(dati: Passo, utente: UtenteDB = Depends(utente_corrente), db: Session = Depends(get_db)) -> Cucinata:
+    cucinata = db.scalar(select(CucinataDB).where(CucinataDB.utente_id == utente.id))
+    if cucinata.stato == "pianificata":
+        raise HTTPException(status_code=400, detail="La cucinata non è ancora iniziata")
+    if dati.passo_corrente >= len(cucinata.piano["passi"]):
+        raise HTTPException(status_code=400, detail="Questo passo non esiste")
+    cucinata.passo_corrente = dati.passo_corrente
+    db.commit()
+    db.refresh(cucinata)
+    return cucinata
+```
+
+- **`@app.patch`**: PATCH vuol dire "cambio **un pezzo**" di una cosa che esiste. Qui cambiamo solo il passo, non tutta la cucinata. Il `PUT` del corso invece sostituisce l'oggetto intero (`PUT /tesori/{id}` manda nome, valore e maledetto).
+- **`dati: Passo`**: il corpo, controllato dallo stampo.
+- **Prima riga**: la cucinata di chi ha il token, come in tutte le rotte della cucinata.
+- **`if cucinata.stato == "pianificata"`** → 400: prima si preme "Iniziamo". Serve anche al database: il `CHECK` dello schema non vuole un passo corrente su una cucinata pianificata.
+- **`len(cucinata.piano["passi"])`**: nel database il piano è un dizionario (JSONB), quindi i passi si leggono con le parentesi quadre, come un dizionario qualsiasi. `len` li conta.
+- **`>=` e non `>`**: si conta da 0 (promemoria 2). Con 61 passi l'ultimo è il numero 60, e 61 non esiste già più.
+- **`cucinata.passo_corrente = dati.passo_corrente`**, poi `commit` e `refresh`: lo stesso schema di `/inizia`.
+- Avanti e indietro sono **la stessa rotta**: il backend non sa se il passo è cresciuto o diminuito, salva il numero e basta. Il frontend decide quale numero mandare.
+
+### I test
+
+Un aiutante, `anna_ha_iniziato()`, mette con un `UPDATE` la cucinata di esempio di Anna `iniziata` al passo 0 e restituisce quanti passi ha il piano.
+
+- **`test_passo_senza_login`**: 401.
+- **`test_passo_avanti_e_indietro`**: va al passo 3 (controllato anche nel database), torna al 2, e `GET /cucinata` restituisce 2. È il "Riprendi" di US25.
+- **`test_passo_ultimo`**: il numero dei passi meno 1 è accettato.
+- **`test_passo_oltre_l_ultimo`**: il numero dei passi → 400 "Questo passo non esiste", e nel database il passo resta 0.
+- **`test_passo_negativo`**: -1 → 422.
+- **`test_passo_cucinata_non_iniziata`**: cucinata ancora pianificata → 400 "La cucinata non è ancora iniziata".
+
+**Provare a mano** (`/docs`): `POST /cucinata`, `POST /cucinata/inizia`, poi `PATCH /cucinata/passo` con `{"passo_corrente": 2}`, poi `GET /cucinata`.
+
+---
+
 ## Glossario
 
 - **Hash / impronta**: il risultato a senso unico di una password; si salva al posto della password.
@@ -747,5 +802,7 @@ def inizia_cucinata(utente: UtenteDB = Depends(utente_corrente), db: Session = D
 - **Transazione**: più modifiche che diventano vere tutte insieme con un solo `commit`, o nessuna.
 - **`raise` / `except ... as errore`**: sollevare un errore / prenderlo e dargli un nome per leggerlo.
 - **500 / 503**: errore non gestito nel server (da evitare) / servizio che al momento non ce la fa, riprovare.
+- **PATCH / PUT**: cambiare un pezzo di una cosa che esiste / sostituirla intera.
+- **`Field(ge=0)`**: il numero dev'essere maggiore o uguale a 0.
 - **405**: l'indirizzo esiste ma non con quel metodo (es. `GET` dove c'è solo `POST`).
 - **UTC**: l'ora "universale", senza ora legale; si usa per le scadenze.

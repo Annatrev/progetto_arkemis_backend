@@ -82,6 +82,10 @@ class Cucinata(BaseModel):
     piano: Piano
 
 
+class Passo(BaseModel):
+    passo_corrente: int = Field(ge=0)
+
+
 def get_ottimizzatore() -> Ottimizzatore:
     return calcola_piano
 
@@ -207,4 +211,17 @@ def inizia_cucinata(utente: UtenteDB = Depends(utente_corrente), db: Session = D
         cucinata.passo_corrente = 0
         db.commit()
         db.refresh(cucinata)
+    return cucinata
+
+
+@app.patch("/cucinata/passo")
+def cambia_passo(dati: Passo, utente: UtenteDB = Depends(utente_corrente), db: Session = Depends(get_db)) -> Cucinata:
+    cucinata = db.scalar(select(CucinataDB).where(CucinataDB.utente_id == utente.id))
+    if cucinata.stato == "pianificata":
+        raise HTTPException(status_code=400, detail="La cucinata non è ancora iniziata")
+    if dati.passo_corrente >= len(cucinata.piano["passi"]):
+        raise HTTPException(status_code=400, detail="Questo passo non esiste")
+    cucinata.passo_corrente = dati.passo_corrente
+    db.commit()
+    db.refresh(cucinata)
     return cucinata
