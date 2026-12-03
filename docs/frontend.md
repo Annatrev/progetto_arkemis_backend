@@ -222,7 +222,7 @@ Se il calcolo fallisce, la cucinata vecchia resta com'era.
 
 ## 5. Da sapere per provare
 
-- **Il backend deve accettare le richieste del frontend (CORS)**. Come al giorno 15 (`meraviglie-api`): `CORSMiddleware` con `allow_origins=["http://localhost:3000"]`. Va aggiunto nel backend: se il browser dà un errore CORS, è questo.
+- **Il backend deve accettare le richieste del frontend (CORS)**. Come al giorno 15 (`meraviglie-api`): `CORSMiddleware` con `allow_origins=["http://localhost:3000"]`. **Già nel backend** (03/12). Il frontend va aperto su `http://localhost:3000`: con `127.0.0.1:3000` o su un'altra porta (3001 se la 3000 è occupata) il browser dà l'errore CORS.
 - **L'utente `anna` della cucinata di esempio non può fare il login**: ha una password finta. Per provare, registra un utente nuovo.
 - `POST /cucinata` usa l'ottimizzatore vero, quindi può metterci qualche secondo. Esempio veloce: Polenta (id 1) "alle 20:00" + Arrosto in padella (id 2) "entro le 20:00" → si inizia alle 17:07.
 - Esempio di piano impossibile: Arrosto di vitello al forno (id 10) "alle 00:15" → 400.

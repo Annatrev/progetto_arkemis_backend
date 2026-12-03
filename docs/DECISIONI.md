@@ -103,8 +103,8 @@ Cosa prova: 4 teglie con intervallo comune 185–190 °C ma limite 3, e cotture 
 - [ ] Da confermare: impegno di "Spegni il forno" (ora `esclusivo`)
 - [x] DB `cucina` e `cucina_test` creati; `carica_ricette.py` + test sulle ricette in `test_cucina.py` (02/12, PostgreSQL 18)
 - [x] Registrazione, login, `GET /me`, `GET /ricette` (02/12)
-- [x] `POST /cucinata` con controlli, calcolo ed errori (02/12); `GET /cucinata` (03/12, 404 "Non hai ancora una cucinata"); `POST /cucinata/inizia`, `PATCH /cucinata/passo`, `POST /cucinata/fine` (03/12)
-- [ ] Backend + API (con `piano_finto` nei test): si segue la roadmap in `USER_STORIES.md`
+- [x] `POST /cucinata` con controlli, calcolo ed errori (02/12); `GET /cucinata` (03/12, 404 "Non hai ancora una cucinata"); `POST /cucinata/inizia`, `PATCH /cucinata/passo`, `POST /cucinata/fine`, CORS per `http://localhost:3000` come al giorno 15 (03/12)
+- [x] Backend + API (con `piano_finto` nei test): roadmap di `USER_STORIES.md` completata il 03/12
 
 ## Questioni aperte
 - Come assicurarsi di togliere le cose dal fuoco/forno quando sono pronte: proposta del riquadro "In corso" (sopra), da confermare col frontend.

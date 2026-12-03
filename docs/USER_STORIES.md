@@ -17,7 +17,7 @@ Un passo = test + codice + capitolo di `SPIEGAZIONI.md` + un commit. Ogni passo 
 - [x] 7. La mia cucinata · `GET /cucinata` · US26, US10 (il piano salvato non cambia)
 - [x] 8. Iniziamo · `POST /cucinata/inizia` · US20
 - [x] 9. Avanti, indietro, fine · `PATCH /cucinata/passo`, `POST /cucinata/fine` · US21, US25
-- [ ] 10. CORS per il frontend · `CORSMiddleware` con `allow_origins=["http://localhost:3000"]`, come `meraviglie-api` (giorno 15)
+- [x] 10. CORS per il frontend · `CORSMiddleware` con `allow_origins=["http://localhost:3000"]`, come `meraviglie-api` (giorno 15)
 
 ## Ordine del frontend
 Tre schermate per l'MVP, più una se avanza tempo. Niente home: dopo il login si arriva alla Nuova cucinata.

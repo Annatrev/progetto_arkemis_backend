@@ -2,6 +2,7 @@ from datetime import date, datetime, time
 from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -30,6 +31,13 @@ from ottimizzatore.contratto import (
 from sicurezza import calcola_hash, crea_token, password_giusta, utente_corrente
 
 app = FastAPI(title="Organizzatore di giornate in cucina")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 class UtenteNuovo(BaseModel):

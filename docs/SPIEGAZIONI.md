@@ -23,6 +23,7 @@
 17. [Iniziamo: `POST /cucinata/inizia`](#17-iniziamo-post-cucinatainizia)
 18. [Avanti e indietro: `PATCH /cucinata/passo`](#18-avanti-e-indietro-patch-cucinatapasso)
 19. [Fine: `POST /cucinata/fine`](#19-fine-post-cucinatafine)
+20. [Il CORS per il frontend](#20-il-cors-per-il-frontend)
 
 Glossario veloce in fondo.
 
@@ -809,6 +810,50 @@ def finisci_cucinata(utente: UtenteDB = Depends(utente_corrente), db: Session = 
 
 ---
 
+## 20. Il CORS per il frontend
+
+È il passo 10, l'ultimo della roadmap del backend. Copiato pari pari dal corso (giorno 15, `meraviglie-api/main.py`).
+
+### Il problema
+
+Il frontend gira su `http://localhost:3000`, il backend su `http://127.0.0.1:8000`. Per il browser sono due **origini** diverse (cambia la porta). Per sicurezza, il browser non lascia che una pagina legga le risposte di un'altra origine, a meno che il backend non dica "quella origine mi va bene". Senza, nella console compare `blocked by CORS policy`.
+
+Postman, `/docs` e i test **non** hanno questo problema: il controllo lo fa solo il browser, quando una pagina chiama un'altra origine.
+
+### Il codice
+
+```python
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+```
+
+- **`app.add_middleware(...)`**: un *middleware* è un pezzo di codice che sta tra la richiesta e le rotte e lavora su **tutte** le richieste. Questo aggiunge alle risposte gli header che dicono al browser "ok".
+- **`allow_origins=["http://localhost:3000"]`**: solo il nostro frontend. Altre pagine web non possono usare il backend dal browser.
+- **`allow_methods=["*"]`**: tutti i metodi, compresi `PATCH` (avanti e indietro) e `POST`.
+- **`allow_headers=["*"]`**: tutti gli header, compresi `Authorization` (il token) e `Content-Type` (il JSON).
+- Va subito dopo `app = FastAPI(...)`, prima delle rotte.
+
+**Attenzione**: il frontend va aperto proprio su `http://localhost:3000`. Su `127.0.0.1:3000`, o su `3001` se la porta 3000 è occupata, l'origine è diversa e il browser blocca.
+
+### Come si prova
+
+Come al corso, senza test automatici: con il backend acceso (`fastapi dev main.py`), apri una pagina su `http://localhost:3000` (per esempio il frontend con `npm run dev`). Nella console del browser (F12) scrivi:
+
+```js
+risposta = await fetch("http://127.0.0.1:8000/")
+await risposta.json()
+```
+
+Con il blocco CORS esce `{app: "Organizzatore di giornate in cucina"}`; senza, l'errore `blocked by CORS policy`.
+
+---
+
 ## Glossario
 
 - **Hash / impronta**: il risultato a senso unico di una password; si salva al posto della password.
@@ -838,4 +883,6 @@ def finisci_cucinata(utente: UtenteDB = Depends(utente_corrente), db: Session = 
 - **PATCH / PUT**: cambiare un pezzo di una cosa che esiste / sostituirla intera.
 - **`Field(ge=0)`**: il numero dev'essere maggiore o uguale a 0.
 - **405**: l'indirizzo esiste ma non con quel metodo (es. `GET` dove c'è solo `POST`).
+- **Origine**: protocollo + indirizzo + porta di una pagina (`http://localhost:3000`).
+- **CORS / middleware**: il permesso che il backend dà al browser per le richieste da un'altra origine / codice che lavora su tutte le richieste, prima delle rotte.
 - **UTC**: l'ora "universale", senza ora legale; si usa per le scadenze.
