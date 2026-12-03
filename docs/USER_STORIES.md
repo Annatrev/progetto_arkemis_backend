@@ -20,12 +20,13 @@ Un passo = test + codice + capitolo di `SPIEGAZIONI.md` + un commit. Ogni passo 
 - [x] 10. CORS per il frontend · `CORSMiddleware` con `allow_origins=["http://localhost:3000"]`, come `meraviglie-api` (giorno 15)
 
 ## Ordine del frontend
-Tre schermate per l'MVP, più una se avanza tempo. Niente home: dopo il login si arriva alla Nuova cucinata.
+Quattro schermate per l'MVP, più una se avanza tempo. Dopo il login si arriva alla Home (decisione del 03/12).
 
 1. **Registrazione e Login** · US01, US02
-2. **Nuova cucinata** · US04, US06, US07, US10 (e il pulsante "Vedi l'ultima cucinata" / "Riprendi" di US26)
-3. **Passo passo**, che si apre con la **schermata d'inizio** ("Ciao, <nome>", inizio, fine, forno, "Iniziamo") · US20, US21, US23, US25
-4. *Se avanza tempo:* **Elenco dei passi** con il riepilogo · US11
+2. **Home** ("Ciao, <nome>", "Nuova cucinata" sempre, "Vedi l'ultima cucinata" / "Riprendi") · US26
+3. **Nuova cucinata** · US04, US06, US07, US10
+4. **Passo passo**, che si apre con la **schermata d'inizio** ("Ciao, <nome>", inizio, fine, forno, "Iniziamo") · US20, US21, US23, US25
+5. *Se avanza tempo:* **Elenco dei passi** con il riepilogo · US11
 
 ## Attività 1 · Registrarsi
 
@@ -38,8 +39,8 @@ Come nuovo utente voglio registrarmi con username, nome e password, così posso 
 - [x] [API] Password di almeno 8 caratteri → altrimenti 422.
 - [x] [API] Nel DB c'è solo l'hash argon2 (`password_hash` inizia con `$argon2`), mai la password.
 - [ ] [UI] Pagina con i 3 campi e gli stessi controlli del backend prima dell'invio; l'errore 409 compare sotto lo username; il pulsante è disattivato durante l'invio.
-- [ ] [UI] Dopo la registrazione il frontend fa subito il login con gli stessi dati, salva il token (come nel corso) e va alla Nuova cucinata: sono già loggato.
-- [ ] [UI] Link "Hai già un account? Accedi". Se sono già loggato, la pagina mi porta alla Nuova cucinata.
+- [ ] [UI] Dopo la registrazione il frontend fa subito il login con gli stessi dati, salva il token (in `localStorage`) e va alla Home: sono già loggato.
+- [ ] [UI] Link "Hai già un account? Accedi". Se sono già loggato, la pagina mi porta alla Home.
 
 ## Attività 2 · Accedere
 
@@ -50,6 +51,7 @@ Come utente voglio fare login e restare collegato, così non devo rientrare a me
 - [x] [API] Il token dura 18 ore (una giornata di cucina).
 - [x] [API] Senza token valido (mancante, falso o scaduto) tutte le rotte tranne registrazione e login rispondono 401.
 - [ ] [UI] Se una richiesta risponde 401, torno alla pagina di login.
+- [ ] [UI] Se il login riesce vado alla Home; se sono già loggato, la pagina di login mi porta alla Home.
 - [ ] [UI] Link "Non hai un account? Registrati".
 
 ## Attività 3 · Preparare la cucinata
@@ -127,8 +129,9 @@ Come chi cucina voglio, se chiudo l'app, ritrovarmi al passo in cui ero.
 Come chi cucina voglio ritrovare la mia cucinata e riaprirla, così riprendo da dove ero.
 - [x] [API] `GET /cucinata` → la mia cucinata (una sola per utente, filtrata sull'utente del token). Se non ne ho → 404. Non esiste una rotta per vedere la cucinata di un altro.
 - [x] [API] `GET /me` → `id`, `username`, `nome`, come nel corso.
-- [ ] [UI] Niente home: dopo il login sono nella Nuova cucinata. "Ciao, <nome>" compare nella schermata d'inizio del passo passo (US20).
-- [ ] [UI] Nella Nuova cucinata, se ho una cucinata `pianificata` vedo il pulsante "Vedi l'ultima cucinata" (porta alla schermata d'inizio); se è `iniziata`, "Riprendi" (porta al passo salvato). Se è `finita` o non ne ho, nessun pulsante.
+- [ ] [UI] Dopo il login sono nella Home: "Ciao, <nome>" e il pulsante "Nuova cucinata", che c'è sempre. "Ciao, <nome>" compare anche nella schermata d'inizio del passo passo (US20).
+- [ ] [UI] Nella Home, se ho una cucinata `pianificata` o `finita` vedo il pulsante "Vedi l'ultima cucinata" (porta alla schermata d'inizio); se è `iniziata`, "Riprendi" (porta al passo salvato). Se non ne ho, solo "Nuova cucinata".
+- [ ] [UI] Con una cucinata `finita` la schermata d'inizio non ha "Iniziamo": dice "Questa cucinata è finita" e ha il pulsante "Torna alla home".
 
 ## Ottimizzatore · già fatto, nessun lavoro
 Regole in `OTTIMIZZATORE.md` §2, test in `test_ottimizzatore.py`. **Non modificare l'ottimizzatore per far passare un test del backend.**

@@ -34,6 +34,7 @@ Per ogni scelta di progetto il riferimento è il repository del corso: https://g
 - Test dell'ottimizzatore: con ricette prese da `ricette.json`; i casi scritti a mano vanno controllati contro le regole dello schema (nota in `ottimizzatore/README.md`).
 - Tutte le regole e il contratto dell'ottimizzatore, con la tabella "chi fa cosa": `OTTIMIZZATORE.md`.
 - Frontend (02/12): niente home; ordine Registrazione e Login → Nuova cucinata → Passo passo (che si apre con la schermata d'inizio: "Ciao, <nome>", inizio, fine, forno, "Iniziamo") → Elenco dei passi (US11) se avanza tempo. Dettagli in `USER_STORIES.md`, "Ordine del frontend".
+- Frontend (03/12): **c'è una Home** (`/`), dove si arriva dopo il login: "Ciao, <nome>", "Nuova cucinata" sempre, "Vedi l'ultima cucinata" se la cucinata è `pianificata` o `finita`, "Riprendi" se è `iniziata`. I pulsanti escono dalla Nuova cucinata, che resta solo il modulo. Con una cucinata `finita` la schermata d'inizio non ha "Iniziamo" ("Questa cucinata è finita", "Torna alla home"). Token in `localStorage` con la chiave `token` (il corso non lo copre); cambio di pagina con `useRouter`. Logout ancora fuori dall'MVP. Sostituisce "niente home" del 02/12.
 - Codici HTTP come nel corso (02/12): **422** solo quando rifiuta Pydantic; **400** quando il controllo è scritto nella rotta (giorno nel passato, ricetta doppia, orario non a passi di 15 min), come «desideri» in Agrabah. Token di 18 ore.
 
 ## Database (schema v0.3, provato su Postgres 16 da Claude AI e su PostgreSQL 18 in locale, solo struttura)

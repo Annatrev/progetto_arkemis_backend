@@ -802,7 +802,7 @@ def finisci_cucinata(utente: UtenteDB = Depends(utente_corrente), db: Session = 
 - **Il controllo su `pianificata` qui è obbligatorio**: il `CHECK` dello schema vuole il passo corrente su ogni cucinata non pianificata. Una cucinata pianificata ha il passo vuoto: se diventasse `finita`, il database rifiuterebbe il `commit` e la risposta sarebbe un 500. Con il controllo diventa un 400 chiaro.
 - **Il passo non si tocca**: resta quello dov'ero (di solito l'ultimo).
 - Non controlliamo di essere all'ultimo passo: il pulsante "Fine" compare solo lì.
-- Dopo "Fine", `GET /cucinata` restituisce la cucinata con `stato: "finita"`, e il frontend non mostra né "Riprendi" né "Vedi l'ultima cucinata" (US26).
+- Dopo "Fine", `GET /cucinata` restituisce la cucinata con `stato: "finita"`, e nella Home il frontend mostra "Vedi l'ultima cucinata", che porta alla schermata d'inizio senza "Iniziamo" (US26, decisione del 03/12).
 
 **I test**: senza login → 401; Anna arriva all'ultimo passo e preme "Fine" → `finita`, il passo resta l'ultimo, anche nel database; cucinata ancora pianificata → 400 e lo stato non cambia.
 

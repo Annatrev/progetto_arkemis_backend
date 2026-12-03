@@ -22,7 +22,7 @@ Un utente ha **una sola cucinata** alla volta: la nuova sostituisce la vecchia.
 
 ## 3. Le schermate (in quest'ordine)
 
-Niente home: dopo il login si arriva alla Nuova cucinata.
+Dopo il login si arriva alla **Home** (`/`), dove si sceglie se fare una nuova cucinata o tornare all'ultima (decisione del 03/12).
 
 ### 3.1 Registrazione e Login (US01, US02)
 
@@ -34,16 +34,17 @@ Niente home: dopo il login si arriva alla Nuova cucinata.
   - password di almeno 8 caratteri.
 - Errore 409 "Username già in uso" **sotto il campo username**.
 - Pulsante disattivato durante l'invio.
-- Se la registrazione riesce, il frontend fa subito il login con gli stessi dati, salva il token e va alla Nuova cucinata.
-- Link "Hai già un account? Accedi". Se sono già loggata, la pagina mi porta alla Nuova cucinata.
+- Se la registrazione riesce, il frontend fa subito il login con gli stessi dati, salva il token e va alla Home.
+- Link "Hai già un account? Accedi". Se sono già loggata, la pagina mi porta alla Home.
 
 **Login** (`/login`)
 - Username e password. Pulsante "Accedi".
 - Con un 401 compare il messaggio "Username o password sbagliati".
+- Se il login riesce, salva il token e va alla Home. Se sono già loggata, la pagina mi porta alla Home.
 - Link "Non hai un account? Registrati".
 
 **Regole che valgono per tutta l'app**
-- Il **token** si salva come nel corso (libro "Login e sicurezza": https://code-to-code.davidelista.com/libri/login-e-sicurezza). Ogni richiesta, tranne registrazione e login, lo manda nell'header:
+- Il **token** si salva in `localStorage`, con la chiave `token` (il corso non dice dove salvarlo nel browser: scelta del 03/12). Ogni richiesta, tranne registrazione e login, lo manda nell'header:
   ```
   Authorization: Bearer <token>
   ```
@@ -52,12 +53,20 @@ Niente home: dopo il login si arriva alla Nuova cucinata.
 
 shadcn: Card, Input, Label, Button, Alert.
 
-### 3.2 Nuova cucinata (`/nuova`) (US04, US06, US07, US10, US26)
+### 3.2 Home (`/`) (US26)
 
-**In alto**, secondo la mia cucinata (da `GET /cucinata`):
-- `pianificata` → pulsante **"Vedi l'ultima cucinata"**, che porta alla schermata d'inizio del passo passo;
-- `iniziata` → pulsante **"Riprendi"**, che porta al passo salvato;
-- `finita`, oppure 404 (non ne ho) → nessun pulsante.
+- Senza token → si va al login.
+- "Ciao, <nome>" (da `GET /me`).
+- Il pulsante **"Nuova cucinata"** c'è sempre e porta a `/nuova`.
+- Secondo la mia cucinata (da `GET /cucinata`):
+  - `pianificata` o `finita` → pulsante **"Vedi l'ultima cucinata"**, che porta alla schermata d'inizio del passo passo;
+  - `iniziata` → pulsante **"Riprendi"**, che porta al passo salvato;
+  - 404 (non ne ho) → solo "Nuova cucinata".
+- Niente logout per ora (US03 resta fuori dall'MVP).
+
+shadcn: Card, Button.
+
+### 3.3 Nuova cucinata (`/nuova`) (US04, US06, US07, US10)
 
 **Il modulo**
 - **Giorno**: obbligatorio, non nel passato (oggi va bene).
@@ -75,7 +84,7 @@ shadcn: Card, Input, Label, Button, Alert.
 
 shadcn: Checkbox, Toggle Group (o Radio Group), Select, Alert Dialog, Alert, Spinner. Per il giorno: Calendar + Popover, oppure un `Input` con `type="date"` e `min` uguale a oggi (più semplice).
 
-### 3.3 Passo passo (`/cucinata`) (US20, US21, US23, US25)
+### 3.4 Passo passo (`/cucinata`) (US20, US21, US23, US25)
 
 Si usa con le **mani sporche**: testo grande, pulsanti grandi, niente popup.
 
@@ -86,6 +95,8 @@ Si usa con le **mani sporche**: testo grande, pulsanti grandi, niente popup.
 - la fine (`piano.fine`) e i minuti di forno (`piano.indicatori.minuti_forno`);
 - il pulsante **"Iniziamo"** → `POST /cucinata/inizia`, poi il passo 0.
 
+**Cucinata finita** (ci si arriva da "Vedi l'ultima cucinata"): la stessa schermata d'inizio, ma al posto di "Iniziamo" la scritta **"Questa cucinata è finita"** e il pulsante **"Torna alla home"**. Non si chiama `POST /cucinata/inizia`: su una cucinata finita non cambia niente e si riaprirebbe il passo passo all'ultimo passo.
+
 **Un passo**, quando la cucinata è `iniziata`. È il passo `piano.passi[passo_corrente]`:
 - orario `inizio`–`fine`, `descrizione`, `ricette`, `luogo`, `utensile` (se c'è), `temperatura` (se c'è) e `durata_min`;
 - **passo accorpato** (`tipo: "accorpato"`): il titolo (`descrizione`) e, sotto, le istruzioni di ogni ricetta (`dettagli`);
@@ -94,7 +105,7 @@ Si usa con le **mani sporche**: testo grande, pulsanti grandi, niente popup.
 **I pulsanti**
 - **Indietro** e **Avanti** → `PATCH /cucinata/passo` con il nuovo numero. Il passo si salva a ogni clic, così riaprendo l'app, anche da un altro dispositivo, si riparte da lì.
 - Al primo passo "Indietro" è disattivato.
-- All'ultimo passo "Avanti" diventa **"Fine"**: la cucinata diventa `finita` e si torna alla Nuova cucinata.
+- All'ultimo passo "Avanti" diventa **"Fine"**: la cucinata diventa `finita` e si torna alla Home.
 
 **Schermo acceso**
 - Wake Lock API (`navigator.wakeLock.request("screen")`) durante il passo passo.
@@ -103,7 +114,7 @@ Si usa con le **mani sporche**: testo grande, pulsanti grandi, niente popup.
 
 shadcn: Card, Button (`size="lg"`), Badge (per il luogo), Alert; eventualmente Progress ("passo 12 di 61").
 
-### 3.4 Se avanza tempo: Elenco dei passi (US11)
+### 3.5 Se avanza tempo: Elenco dei passi (US11)
 
 - In cima: inizio, fine, minuti di forno, minuti risparmiati accorpando.
 - Sotto: tutti i passi in ordine, con orario, descrizione, ricette e luogo. Per gli accorpati, le istruzioni di ogni ricetta.
